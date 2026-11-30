@@ -41,7 +41,6 @@ const UserForm = ({ formData, setFormData, onSave }) => {
     const [dynamicQuestions, setDynamicQuestions] = useState([]);
     const [loadingQuestions, setLoadingQuestions] = useState(true);
 
-    // const totalSteps = formData.Sexo === "Femenino" ? 2 : 2;
     const totalSteps = 2;
     const isFemale = formData.Sexo === "Femenino";
 
@@ -117,15 +116,31 @@ const UserForm = ({ formData, setFormData, onSave }) => {
 
     const validateFields = () => {
         const newErrors = {};
-        if (!formData.Name.trim()) newErrors.Name = "El nombre es obligatorio";
-        if (!formData.FirstSurname.trim()) newErrors.FirstSurname = "El apellido paterno es obligatorio";
-        if (!formData.IdentityCard.trim()) newErrors.IdentityCard = "El CI es obligatorio";
-        if (!formData.BirthDate) newErrors.BirthDate = "La fecha de nacimiento es necesaria";
-        if (!formData.Phone.trim()) newErrors.Phone = "El teléfono es obligatorio";
+
+        // Helper para validar strings de forma segura
+        const safeTrim = (value) => (typeof value === 'string' ? value.trim() : '');
+
+        if (!safeTrim(formData?.Name)) newErrors.Name = "El nombre es obligatorio";
+        if (!safeTrim(formData?.FirstSurname)) newErrors.FirstSurname = "El apellido paterno es obligatorio";
+        if (!safeTrim(formData?.IdentityCard)) newErrors.IdentityCard = "El CI es obligatorio";
+        if (!formData?.BirthDate) newErrors.BirthDate = "La fecha de nacimiento es necesaria";
+        if (!safeTrim(formData?.Phone)) newErrors.Phone = "El teléfono es obligatorio";
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
+
+    // const validateFields = () => {
+    //     const newErrors = {};
+    //     if (!formData.Name.trim()) newErrors.Name = "El nombre es obligatorio";
+    //     if (!formData.FirstSurname.trim()) newErrors.FirstSurname = "El apellido paterno es obligatorio";
+    //     if (!formData.IdentityCard.trim()) newErrors.IdentityCard = "El CI es obligatorio";
+    //     if (!formData.BirthDate) newErrors.BirthDate = "La fecha de nacimiento es necesaria";
+    //     if (!formData.Phone.trim()) newErrors.Phone = "El teléfono es obligatorio";
+
+    //     setErrors(newErrors);
+    //     return Object.keys(newErrors).length === 0;
+    // };
 
     const onSaveInternal = () => {
 
@@ -157,23 +172,6 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                     </h1>
                 </div>
 
-                {/* <div className="flex items-center gap-3 bg-slate-50 p-1 rounded-2xl border border-slate-200 self-start md:self-auto">
-                    {[1, 2].map((num) => (
-                        num <= totalSteps && (
-                            <div key={num} className="flex items-center">
-                                <div className={`flex items-center justify-center w-6 h-6 rounded-xl text-sm font-bold transition-all shadow-sm ${step === num ? 'bg-[#052a3d] text-white scale-110 shadow-blue-200' :
-                                    step > num ? 'bg-[#117192] text-white' : 'bg-white text-slate-400 border border-slate-200'
-                                    }`}>
-                                    {step > num ? <CheckCircle2 size={16} /> : num}
-                                </div>
-                                {num < totalSteps && (
-                                    <div className={`w-4 h-0.2 mx-1 rounded-full ${step > num ? 'bg-green-500' : 'bg-slate-200'}`} />
-                                )}
-                            </div>
-                        )
-                    ))}
-                </div> */}
-                {/* Header Steps */}
                 <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-200 self-start md:self-auto shrink-0">
                     {Array.from({ length: totalSteps }, (_, index) => {
                         const num = index + 1;
@@ -198,11 +196,8 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                 </div>
             </div>
 
-            {/* Content Area */}
             <div className={`bg-white shadow-sm border border-slate-100 flex flex-col flex-1 overflow-hidden ${STYLE_ROOT.roundedPanelMain}`}>
                 <div className="flex-1 overflow-y-auto p-8 md:px-12 custom-scrollbar">
-
-                    {/* PASO 1: Identidad (Estático) */}
                     {step === 1 && (
                         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-3">
                             <div className="flex flex-col md:flex-row gap-10">
@@ -328,7 +323,6 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                                 <p className="text-center text-slate-400 py-4">Cargando cuestionario médico...</p>
                             ) : (
                                 <>
-                                    {/* Grid Principal de Switches/Botones */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                                         {filteredQuestions.map(q => {
                                             const ans = formData?.dynamicAnswers?.[q.id] || { checked: false, reason: '' };
@@ -375,7 +369,6 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                                         })}
                                     </div>
 
-                                    {/* Textareas para observaciones extendidas (Ej. Patologías complejas activadas arriba) */}
                                     <div className="space-y-4 pt-6 border-t border-slate-100">
                                         {filteredQuestions
                                             .filter(q => q.requires_reason && formData?.dynamicAnswers?.[q.id]?.checked && q.question_type?.toLowerCase() === 'pathological')
@@ -397,7 +390,6 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                     )}
                 </div>
 
-                {/* Footer Navegación de Pasos */}
                 <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between flex-shrink-0">
                     <button
                         type="button"
@@ -409,16 +401,26 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                     </button>
 
                     {step < totalSteps ? (
-                        <button
+                        <ButtonGeneric
                             type="button"
+                            variant="buttonFormBlueBlack"
                             onClick={() => {
-                                if (step === 1 && !validateFields()) return;
+                                if (step === 1 && !validateStepOne()) return;
                                 setStep(prev => prev + 1);
                             }}
-                            className="px-4 py-2 bg-[#052a3d] text-white rounded-xl flex items-center gap-2 text-sm font-semibold hover:bg-[#117192] transition-all shadow-sm"
                         >
                             Siguiente <ChevronRight size={16} />
-                        </button>
+                        </ButtonGeneric>
+                        // <button
+                        //     type="button"
+                        //     onClick={() => {
+                        //         if (step === 1 && !validateFields()) return;
+                        //         setStep(prev => prev + 1);
+                        //     }}
+                        //     className="px-4 py-2 bg-[#052a3d] text-white rounded-xl flex items-center gap-2 text-sm font-semibold hover:bg-[#117192] transition-all shadow-sm"
+                        // >
+                        //     Siguiente <ChevronRight size={16} />
+                        // </button>
                     ) : (
                         <ButtonGeneric
                             onClick={onSaveInternal}

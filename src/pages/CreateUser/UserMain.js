@@ -15,11 +15,11 @@ const UserMain = () => {
   const [levelSection, setLevelSection] = useState(1);
   const [view, setView] = useState("userIndex");
   const [patients, setPatients] = useState([]);
-  const [patientData, setPatientData] = useState(INITIAL_PATIENT_STATE);
+  // const [patientData, setPatientData] = useState(INITIAL_PATIENT_STATE);
+  const [patientData, setPatientData] = useState([]);
 
   const handleSave = async (intoPatientData) => {
     const responseUserService = await saveOrUpdatePatient(intoPatientData);
-    const message = `Guardando paciente:`;
 
     if (responseUserService) {
       showToast(
@@ -31,7 +31,7 @@ const UserMain = () => {
 
     const response = await getAllPatients();
     if (response.code === 200) {
-      setPatients(response.content);
+      setPatientData(response.content);
     } else {
       console.error(response.message);
     }
@@ -69,8 +69,9 @@ const UserMain = () => {
   useEffect(() => {
     const loadPatients = async () => {
       const response = await getAllPatients();
+
       if (response.code === 200) {
-        setPatients(response.content);
+        setPatientData(response.content);
       } else {
         console.error(response.message);
       }
@@ -105,7 +106,7 @@ const UserMain = () => {
                 </div>
               </div>
               <UserDataTable
-                patients={patients}
+                patients={patientData}
                 onAddNew={() => setView("userForm")}
                 onEdit={handleEdit}
                 onDelete={handleDelete}

@@ -23,13 +23,12 @@ export const PatientSchema = z.object({
     identity_card: z.string().optional(),
     email: z.string().email().optional().or(z.literal('')),
     phone: z.string().optional(),
-
-    // Aquí los pasamos como objetos, no como funciones
-    personal_question: PersonalQuestionSchema.optional(),
-    pathological_question: PathologicalQuestionsSchema.optional(),
-    women_questions: WomenQuestionSchema.optional(),
-
     created_at: z.string().optional(), // Supabase suele devolver strings ISO
     updated_at: z.string().optional(),
     state: z.boolean().optional()
 });
+
+// Aquí los pasamos como objetos, no como funciones
+// personal_question: PersonalQuestionSchema.optional(),
+// pathological_question: PathologicalQuestionsSchema.optional(),
+// women_questions: WomenQuestionSchema.optional(),

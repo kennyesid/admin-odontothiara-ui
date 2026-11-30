@@ -1,11 +1,11 @@
 import { STYLE_ROOT } from "@/styles/styleGeneric";
 
 export const STYLE_INTERNAL = {
-    // Clases base de color (Asegúrate de tener configurado odont-primary en tailwind.config.js)
     primary: ` ${STYLE_ROOT.primary} px-5 py-2 rounded-2xl w-full `, // Fallback a azul estándar si la config no carga
     before: ` ${STYLE_ROOT.before} px-5 py-2 rounded-2xl w-full `,
     onlyPrimary: ` ${STYLE_ROOT.primary} `,
 
+    buttonFormBlueBlack: " bg-[#052a3d] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#117192] shadow-sm gap-2 ",
     // Botón base (estilos compartidos)
     buttonBase: " inline-flex items-center justify-center transition-all active:scale-95 font-medium cursor-pointer",
     // Botón completo estándar
