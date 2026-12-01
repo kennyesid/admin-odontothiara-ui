@@ -14,7 +14,6 @@ const VisitPage = () => {
   const selectedPatient = location.state?.patient || null;
 
   const handleSaveVisit = async (visitData) => {
-    alert('asdasd');
     // const success = await createOdontogram(visitData);
     const success = await visitService.saveVisit(visitData);
     if (success) {

@@ -577,3 +577,73 @@ export const saveOdontogram = async ({
         };
     }
 };
+
+/**
+ * Obtener el último odontograma activo de un paciente con sus dientes y superficies.
+ */
+export async function getLastOdontogram(patientId) {
+    try {
+        const odontogramsRes = await getOdontogramsByPatientId(patientId);
+        const odontograms = Array.isArray(odontogramsRes?.content)
+            ? odontogramsRes.content
+            : [];
+
+        // Filtrar odontogramas activos y ordenar por created_at desc, id desc
+        const activeOdontograms = odontograms
+            .filter((item) => item.state === true)
+            .sort((a, b) => {
+                const dateDiff = new Date(b.created_at) - new Date(a.created_at);
+                if (dateDiff !== 0) return dateDiff;
+                return Number(b.id) - Number(a.id);
+            });
+
+        const latestOdontogram = activeOdontograms[0] || null;
+
+        if (!latestOdontogram) {
+            return response(
+                404,
+                'No se encontró un odontograma activo para el paciente',
+                null
+            );
+        }
+
+        const teethRes = await getTeethByOdontogramId(latestOdontogram.id);
+        const teeth = Array.isArray(teethRes?.content)
+            ? teethRes.content
+            : [];
+
+        const teethWithSurfaces = await Promise.all(
+            teeth.map(async (tooth) => {
+                const surfacesRes = await getSurfacesByToothId(tooth.id);
+                const surfaces = Array.isArray(surfacesRes?.content)
+                    ? surfacesRes.content
+                    : [];
+
+                return {
+                    ...tooth,
+                    surfaces,
+                };
+            })
+        );
+
+        return response(
+            200,
+            'Último odontograma obtenido correctamente',
+            {
+                ...latestOdontogram,
+                teeth: teethWithSurfaces,
+            }
+        );
+    } catch (error) {
+        console.error(
+            'Error en getLatestOdontogramByPatientId:',
+            error.message
+        );
+
+        return response(
+            500,
+            'Error al obtener el último odontograma del paciente',
+            null
+        );
+    }
+};
