@@ -87,7 +87,7 @@ const PatientDataTable = ({ patients, onAddNew, onEdit, onDelete }) => {
     };
 
     const goToVisitPage = (patient) => {
-        navigate('/visitPage');
+        navigate('/visitPage', { state: { patient } });
     };
 
     return (

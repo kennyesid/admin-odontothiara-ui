@@ -1,12 +1,21 @@
 import React from "react";
+import { useLocation } from "react-router-dom";
 import PatientVisit from "@/components/PatientVisit";
 import { motion } from "framer-motion";
 import { STYLE_ROOT } from "@/styles/styleGeneric";
 import { visitService } from "@/services/visit/VisitService";
 import { showToast } from "@/utils/showToast";
+// import {
+//   createOdontogram
+// } from "@/services/visit/OdontogramService";
 
 const VisitPage = () => {
+  const location = useLocation();
+  const selectedPatient = location.state?.patient || null;
+
   const handleSaveVisit = async (visitData) => {
+    alert('asdasd');
+    // const success = await createOdontogram(visitData);
     const success = await visitService.saveVisit(visitData);
     if (success) {
       showToast("Registro Exitoso", "¡Visita médica guardada con éxito! 😁", "success");
@@ -29,7 +38,7 @@ const VisitPage = () => {
         </div>
         <motion.div className={`bg-white shadow-sm border border-slate-100 flex flex-col flex-1 overflow-hidden ${STYLE_ROOT.roundedPanelMain}`}>
           <div className="flex-1 overflow-y-auto p-8 md:px-12 custom-scrollbar">
-            <PatientVisit onSaveVisit={handleSaveVisit} />
+            <PatientVisit onSaveVisit={handleSaveVisit} patient={selectedPatient} />
           </div>
         </motion.div>
       </div>

@@ -1,19 +1,20 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import {
+  DENTAL_POINTS,
+  DENTAL_FINDINGS
+} from '@/constants/DentalConstants';
 
 // Componente principal del gráfico dental
-const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
+const DentalChart = ({
+  onMarkTooth,
+  markedTeeth = {},
+  selectedFinding = "CARIES",
+}) => {
   const [hoveredTooth, setHoveredTooth] = useState(null);
 
   // Definición de los 5 puntos (caras) del diente
-  const points = [
-    // LÍNEAS 9-14: Nomenclatura clínica
-    { id: "distal-occlusal", pos: [-14, -10] },
-    { id: "mesial-occlusal", pos: [14, -10] },
-    { id: "distal-gingival", pos: [-14, 10] },
-    { id: "mesial-gingival", pos: [14, 10] },
-    { id: "occlusal-center", pos: [0, 0] },
-  ];
+  const points = DENTAL_POINTS;
 
   // =================================================================
   // 1. Números de Dientes PERMANENTES (16 en cada arcada)
@@ -94,7 +95,7 @@ const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
   // =================================================================
 
   const Tooth = ({ number, index, isUpper, isAdditional }) => {
-    const marks = markedTeeth[number] || [false, false, false, false, false];
+    const marks = markedTeeth[number] || {};
     const isHovered = hoveredTooth === number;
 
     // Constantes de Posición Y:
@@ -140,11 +141,7 @@ const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
     const spacingX = isAdditional ? 45 : PERMANENT_SPACING;
     let finalIndex = index;
 
-    // Si es adicional, el índice debe ser ajustado porque solo hay 10 dientes.
-    // Esto requiere un cálculo de centrado para que queden alineados a los 10 centrales.
     if (isAdditional) {
-      // Ajustamos el índice y añadimos un pequeño desplazamiento para centrar
-      // los 10 dientes adicionales bajo los 10 dientes centrales permanentes (15-16 / 25-26 y 45-46 / 35-36)
       finalIndex = index + 3;
     }
 
@@ -159,7 +156,6 @@ const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
         onMouseEnter={() => setHoveredTooth(number)}
         onMouseLeave={() => setHoveredTooth(null)}
       >
-        {/* Rectángulo que representa la corona del diente */}
         <motion.rect
           x={toothX}
           y={crownY}
@@ -167,39 +163,59 @@ const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
           height={toothHeight}
           rx={3}
           fill={isHovered ? "#dbeafe" : isAdditional ? "#fffbe7" : "white"}
-          stroke={marks.some((m) => m) ? "#ef4444" : "#3b82f6"}
-          strokeWidth={marks.some((m) => m) ? 3 : 1}
+          stroke={
+            Object.values(marks).some(Boolean)
+              ? "#64748b"
+              : "#3b82f6"
+          }
+          strokeWidth={
+            Object.values(marks).some(Boolean) ? 2 : 1
+          }
           className="cursor-pointer"
           whileHover={{ scale: 1.05 }}
           onClick={(e) => {
-            // Click en diente: toggle all points
-            const newMarks = marks.map((m) => !m);
-            onMarkTooth(number, newMarks);
+            // const newMarks = marks.map((m) => !m);
+            // onMarkTooth(number, newMarks);
           }}
         />
 
-        {/* Renderizado de los 5 puntos de la superficie */}
-        {points.map((point, pIdx) => (
-          <motion.circle
-            key={point.id}
-            cx={toothX + (toothWidth / 2) + point.pos[0]}
-            cy={rectCenterY + point.pos[1] * yFlip}
-            r={marks[pIdx] ? 5 : 4} // Tamaño original de los puntos
-            fill={marks[pIdx] ? "#ef4444" : "#f3f4f6"}
-            stroke={marks[pIdx] ? "#dc2626" : "#d1d5db"}
-            strokeWidth={2}
-            className="cursor-pointer"
-            whileHover={{ scale: 1.2 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              const newMarks = [...marks];
-              newMarks[pIdx] = !newMarks[pIdx];
-              onMarkTooth(number, newMarks);
-            }}
-          />
-        ))}
+        {points.map((point) => {
+          const findingValue = marks[point.id];
 
-        {/* Número del diente */}
+          const finding = DENTAL_FINDINGS.find(
+            (item) => item.value === findingValue
+          );
+
+          const color = finding?.color || "#f3f4f6";
+
+          return (
+            <motion.circle
+              key={point.id}
+              cx={toothX + toothWidth / 2 + point.pos[0]}
+              cy={rectCenterY + point.pos[1] * yFlip}
+              r={finding ? 5 : 4}
+              fill={color}
+              stroke={finding ? color : "#d1d5db"}
+              strokeWidth={2}
+              className="cursor-pointer"
+              whileHover={{ scale: 1.2 }}
+              onClick={(e) => {
+                e.stopPropagation();
+
+                const newMarks = { ...marks };
+
+                if (newMarks[point.id] === selectedFinding) {
+                  delete newMarks[point.id];
+                } else {
+                  newMarks[point.id] = selectedFinding;
+                }
+
+                onMarkTooth(number, newMarks);
+              }}
+            />
+          );
+        })}
+
         <text
           x={toothX + (toothWidth / 2)}
           y={isUpper ? crownY - 8 : crownY + 28}
@@ -215,7 +231,6 @@ const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
     );
   };
 
-  // El ancho del gráfico debe considerar los dientes permanentes, ya que son la fila más ancha (16 * 28 = 448).
   const CHART_WIDTH = 460;
   const CENTER_OFFSET_X = 10;
 
@@ -231,23 +246,16 @@ const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
 
       <div
         className="w-full mx-auto"
-        style={{ minWidth: CHART_WIDTH + 200 + "px" }} // Aumentamos el ancho mínimo
+        style={{ minWidth: CHART_WIDTH + 200 + "px" }}
       >
         <svg
           width="100%"
-          height="220" // Aumentamos la altura para acomodar las dos filas
+          height="220"
           viewBox={`0 0 ${CHART_WIDTH + 200} 220`}
           className="block mx-auto"
         >
           {/* Arco superior permanente (Fila 1) */}
           <g transform={`translate(${CENTER_OFFSET_X}, 34)`}>
-            {/* <path
-              d={`M 10 0 Q ${CHART_WIDTH / 2} -20 ${CHART_WIDTH - 20} 0`}
-              stroke="#e5e7eb"
-              fill="none"
-              strokeWidth="2"
-              className="pointer-events-none"
-            /> */}
             {upperPermanent.map((num, i) => (
               <Tooth
                 key={`upper-perm-${num}`}
@@ -275,14 +283,6 @@ const DentalChart = ({ onMarkTooth, markedTeeth = {} }) => {
           {/* Arco inferior permanente (Fila 3) */}
           <g transform={`translate(${CENTER_OFFSET_X}, 140)`}>
             {" "}
-            {/* Ajuste Y para espacio */}
-            {/* <path
-              d={`M 10 0 Q ${CHART_WIDTH / 2} 20 ${CHART_WIDTH - 20} 0`}
-              stroke="#e5e7eb"
-              fill="none"
-              strokeWidth="2"
-              className="pointer-events-none"
-            /> */}
             {lowerPermanent.map((num, i) => (
               <Tooth
                 key={`lower-perm-${num}`}

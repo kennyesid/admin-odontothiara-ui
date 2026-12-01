@@ -4,20 +4,28 @@ import { Calendar, User, FileText, Save } from "lucide-react";
 import DentalChart from "./DentalChart/DentalChart";
 import ButtonGeneric from "./Common/Button/ButtonGeneric";
 import { getAllPatients } from "@/services";
+import {
+  DENTAL_FINDINGS,
+} from "@/constants/DentalConstants";
+import { saveOdontogram } from "@/services/visit/OdontogramService";
 
 const now = new Date();
 const offset = now.getTimezoneOffset() * 60000;
 const localISOTime = new Date(now - offset).toISOString().slice(0, 16);
 
-const PatientVisit = ({ onSaveVisit }) => {
-  const [formData, setFormData] = useState({
-    patientName: "",
-    date: localISOTime,
-    preObservations: "",
-    postObservations: "",
-    teethMarks: {},
-  });
-  const [patients, setPatients] = useState([]);
+const initialFormData = {
+  patientId: "",
+  date: localISOTime,
+  preObservations: "",
+  postObservations: "",
+  teethMarks: {},
+};
+
+const PatientVisit = ({ onSaveVisit, patient }) => {
+  const [formData, setFormData] = useState(initialFormData);
+  const [patients, setPatients] = useState(patient);
+  const [selectedFinding, setSelectedFinding] = useState("CARIES");
+  const [saving, setSaving] = useState(false);
 
   const handleMarkTooth = (toothNum, marks) => {
     setFormData((prev) => ({
@@ -26,17 +34,64 @@ const PatientVisit = ({ onSaveVisit }) => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSaveVisit(formData);
-    setFormData({
-      patientName: "",
-      date: localISOTime,
-      preObservations: "",
-      postObservations: "",
-      teethMarks: {},
-    });
+    const asdasd = "";
+    // if (!formData.patientId) {
+    //   return;
+    // }
+
+    // if (!dentistId) {
+    //   console.error("No se encontró el odontólogo autenticado");
+    //   return;
+    // }
+
+    try {
+      setSaving(true);
+
+      const result = await saveOdontogram({
+        patientId: Number(formData.patientId),
+        // dentistId: Number(dentistId),
+        dentistId: 1,
+        visitDate: new Date(formData.date).toISOString(),
+        preObservations: formData.preObservations,
+        postObservations: formData.postObservations,
+        teethMarks: formData.teethMarks,
+      });
+
+      if (result.code !== 200) {
+        throw new Error(result.message);
+      }
+
+      alert('asdasd');
+      onSaveVisit?.(result.content);
+
+      setFormData({
+        ...initialFormData,
+        date: localISOTime,
+      });
+
+      setSelectedFinding("CARIES");
+
+    } catch (error) {
+      console.error("Error registrando visita:", error);
+      // Aquí puedes utilizar tu CustomNotification o sistema de notificaciones.
+    } finally {
+      setSaving(false);
+    }
   };
+
+  // const handleSubmit = (e) => {
+  //   e.preventDefault();
+  //   onSaveVisit(formData);
+  //   setFormData({
+  //     patientName: "",
+  //     date: localISOTime,
+  //     preObservations: "",
+  //     postObservations: "",
+  //     teethMarks: {},
+  //   });
+  // };
 
   const handleChange = (field, value) => {
     if (typeof setFormData === 'function') {
@@ -65,7 +120,7 @@ const PatientVisit = ({ onSaveVisit }) => {
   useEffect(() => {
     const loadPatients = async () => {
       const data = await getAllPatients();
-      setPatients(data);
+      setPatients(data[0]);
     };
     loadPatients();
   }, []);
@@ -81,36 +136,23 @@ const PatientVisit = ({ onSaveVisit }) => {
           <label className={labelStyle}>
             Nombre del Paciente
           </label>
-          <select
-            value={formData?.patientName || ''}
-            onChange={(e) => handleChange('patientName', e.target.value)}
-            // pl-10 para dejar espacio al icono de la izquierda
-            // appearance-none para quitar la flecha por defecto del sistema
+          {/* <select
+            value={formData.patientId}
+            onChange={(e) => handleChange("patientId", e.target.value)}
             className={`${inputStyle} pl-10 appearance-none cursor-pointer`}
             required
           >
-            <option value="" disabled>Seleccione un paciente</option>
-            {patients.length > 0 ? (
-              patients.map((patient, index) => (
-                <option key={patient.id || index} value={patient.name}>
-                  {patient.name}
-                </option>
-              ))
-            ) : (
-              <option value="" disabled>No hay pacientes registrados</option>
-            )}
-          </select>
-          {/* <div className="relative">
-            <User className="absolute left-3 top-3 text-slate-400" size={18} />
-            <input
-              type="text"
-              value={formData?.patientName || ''}
-              onChange={(e) => handleChange('patientName', e.target.value)}
-              placeholder="Juan Pérez"
-              className={inputStyle + " pl-10 "}
-              required
-            />
-          </div> */}
+            <option value="" disabled>
+              Seleccione un paciente
+            </option>
+
+            {patients.map((patient) => (
+              <option key={patient.id} value={patient.id}>
+                {patient.name}
+              </option>
+            ))}
+          </select> */}
+
         </div>
 
         <div className="space-y-2">
@@ -145,38 +187,50 @@ const PatientVisit = ({ onSaveVisit }) => {
         </div>
       </div>
 
+      <div className="mt-6">
+        <label className={labelStyle}>
+          Seleccione el hallazgo odontológico
+        </label>
+
+        <div className="flex flex-wrap gap-3 mt-2">
+          {DENTAL_FINDINGS.map((finding) => (
+            <button
+              key={finding.value}
+              type="button"
+              onClick={() => setSelectedFinding(finding.value)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border transition-all ${selectedFinding === finding.value
+                ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100"
+                : "border-slate-200 bg-white"
+                }`}
+            >
+              <span
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: finding.color }}
+              />
+
+              <span className="text-sm font-medium text-slate-700">
+                {finding.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <DentalChart
         onMarkTooth={handleMarkTooth}
         markedTeeth={formData.teethMarks}
+        selectedFinding={selectedFinding}
       />
-
-      {/* <div className="space-y-2">  
-        <label className="block text-sm font-medium flex items-center gap-2">  
-          <FileText className="w-4 h-4 flex-shrink-0" /> Observaciones Después  
-        </label>  
-        <textarea  
-          value={formData.postObservations}  
-          onChange={(e) => setFormData(prev => ({ ...prev, postObservations: e.target.value }))}  
-          rows={3}  
-          className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-base resize-none"  
-          placeholder="Notas post-tratamiento..."  
-        />  
-      </div>   */}
 
       <ButtonGeneric
         variant="primary"
-        className=" mt-4 "
+        className="mt-4"
+        disabled={saving}
       >
-        <Save className="w-5 h-5" /> Guardar Visita
+        <Save className="w-5 h-5" />
+        {saving ? "Guardando..." : "Guardar Visita"}
       </ButtonGeneric>
 
-      {/* <motion.button
-        type="submit"
-        className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white mt-4 py-3 rounded-xl sm:rounded-2xl font-semibold flex items-center justify-center gap-2 text-base"
-        whileHover={{ scale: 1.02 }}
-      >
-        <Save className="w-5 h-5" /> Guardar Visita
-      </motion.button> */}
     </motion.form >
   );
 };

@@ -164,6 +164,46 @@ export class DatabaseService {
         }
         return true;
     }
+
+    /**
+ * Obtiene registros activos filtrando por un campo específico.
+ *
+ * @param {string} column - Columna por la que filtrar.
+ * @param {*} value - Valor que se desea buscar.
+ * @param {string} orderBy - Columna para ordenar.
+ * @param {boolean} ascending - Orden ascendente o descendente.
+ * @returns {Promise<Array>}
+ */
+    async getAllByField(
+        column,
+        value,
+        orderBy = 'id',
+        ascending = true
+    ) {
+        let query = supabase
+            .from(this.tableName)
+            .select('*')
+            .eq('state', true)
+            .eq(column, value);
+
+        query = this._applyGroupFilter(query);
+
+        const { data, error } = await query.order(
+            orderBy,
+            { ascending }
+        );
+
+        if (error) {
+            console.error(
+                `Error en getAllByField de ${this.tableName}:`,
+                error.message
+            );
+
+            throw error;
+        }
+
+        return data;
+    }
 }
 
 // src/lib/storageService.js (o dentro del mismo archivo)
@@ -240,3 +280,4 @@ export async function uploadImageToSupabase(
 
     return publicUrlData.publicUrl;
 }
+
