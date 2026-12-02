@@ -2,6 +2,7 @@ import { STYLE_ROOT } from "@/styles/styleGeneric";
 
 export const STYLE_INTERNAL = {
     primary: ` ${STYLE_ROOT.primary} px-5 py-2 rounded-2xl w-full `, // Fallback a azul estándar si la config no carga
+    cancelPrimary: ` bg-odont-secondary text-white hover:bg-odont-secondary hover:text-white      px-5 py-2 rounded-2xl w-full `, // Fallback a azul estándar si la config no carga
     before: ` ${STYLE_ROOT.before} px-5 py-2 rounded-2xl w-full `,
     onlyPrimary: ` ${STYLE_ROOT.primary} `,
 

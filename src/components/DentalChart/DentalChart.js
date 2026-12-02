@@ -103,7 +103,7 @@ const DentalChart = ({
     const SPACING_Y = 24;
 
     // Posición Y de la corona base (permanente)
-    const BASE_Y = isUpper ? -18 : 18;
+    const BASE_Y = isUpper ? -18 : 17;
 
     // Ajuste de posición Y para dientes adicionales
     let offsetY = 0;
@@ -122,23 +122,24 @@ const DentalChart = ({
     const crownY = BASE_Y + offsetY;
 
     // Centro Y para los puntos (caras del diente)
-    const rectCenterY = (isUpper ? -11 : 26) + offsetY;
+    const rectCenterY = (isUpper ? -6 : 32) + offsetY; // ROJO -11 : 26)
 
     // Multiplicador para invertir el eje Y de los puntos en la arcada inferior.
-    const yFlip = isUpper ? 1 : -1;
+    const yFlip = isUpper ? 1.5 : -1.5; // 1 : -1;
 
     // Espaciado X: Para los dientes adicionales, necesitamos un espaciado diferente
     // ya que solo hay 10 dientes en total (5 por cuadrante).
     const TOTAL_PERMANENT_COUNT = 16;
-    const PERMANENT_SPACING = 40;
+    // ESPACIO ENTRE LOS DIENTES SUPERIOR
+    const PERMANENT_SPACING = 60;
 
     // Si es adicional, solo hay 10 dientes. Los centramos con un offset.
     const ADDITIONAL_COUNT = 10;
     const ADDITIONAL_SPACING =
       (PERMANENT_SPACING * TOTAL_PERMANENT_COUNT) / ADDITIONAL_COUNT; // 44.8, ajustamos a 45 para espaciado
 
-    // Calculamos el espaciado X:
-    const spacingX = isAdditional ? 45 : PERMANENT_SPACING;
+    // ESPACIO ENTRE LOS DIENTES INFERIOR
+    const spacingX = isAdditional ? 60 : PERMANENT_SPACING;
     let finalIndex = index;
 
     if (isAdditional) {
@@ -147,8 +148,8 @@ const DentalChart = ({
 
     const toothX = finalIndex * spacingX;
 
-    const toothWidth = 32;  // 34
-    const toothHeight = 18; // 12
+    const toothWidth = 48;  // 32
+    const toothHeight = 32; // 18
 
     return (
       <g
@@ -188,12 +189,14 @@ const DentalChart = ({
 
           const color = finding?.color || "#f3f4f6";
 
+          const xSpacing = 1.5; // PARA EL ESPACIO ENTRE LOS PUNTOS
+
           return (
             <motion.circle
               key={point.id}
-              cx={toothX + toothWidth / 2 + point.pos[0]}
+              cx={toothX + toothWidth / 2 + point.pos[0] * xSpacing}
               cy={rectCenterY + point.pos[1] * yFlip}
-              r={finding ? 5 : 4}
+              r={finding ? 7 : 6} // ROJO CHANGE TOOTH r={finding ? 5 : 4}
               fill={color}
               stroke={finding ? color : "#d1d5db"}
               strokeWidth={2}
@@ -218,9 +221,9 @@ const DentalChart = ({
 
         <text
           x={toothX + (toothWidth / 2)}
-          y={isUpper ? crownY - 8 : crownY + 28}
+          y={isUpper ? crownY - 8 : crownY + 54} // 54 ESTA PARTE ES PARA VER COLOCAR LA POSICION DE LOS NUMEROS EN LOS DIENTES DE LA PARTE DE ABAJO
           textAnchor="middle"
-          fontSize="10"
+          fontSize="20"
           fontWeight="bold"
           fill={isAdditional ? "#f59e0b" : "#374151"}
           className="pointer-events-none"
@@ -231,16 +234,16 @@ const DentalChart = ({
     );
   };
 
-  const CHART_WIDTH = 460;
+  const CHART_WIDTH = 750;
   const CENTER_OFFSET_X = 10;
 
   return (
     <motion.div
-      className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg border border-gray-200 w-full overflow-x-auto"
+      className="w-full overflow-x-auto"
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
     >
-      <h3 className="text-lg font-bold mb-4 text-center text-sm sm:text-base">
+      <h3 className="text-lg font-bold mb-4 text-center sm:text-base">
         Mapa Dental (64 Dientes) - Toca/clic para marcar
       </h3>
 
@@ -250,12 +253,13 @@ const DentalChart = ({
       >
         <svg
           width="100%"
-          height="220"
-          viewBox={`0 0 ${CHART_WIDTH + 200} 220`}
+          height="280"
+          viewBox={`0 0 ${CHART_WIDTH + 200} 280`}
           className="block mx-auto"
         >
           {/* Arco superior permanente (Fila 1) */}
-          <g transform={`translate(${CENTER_OFFSET_X}, 34)`}>
+          {/* (${CENTER_OFFSET_X}, 34) */}
+          <g transform={`translate(${CENTER_OFFSET_X}, 40)`}>
             {upperPermanent.map((num, i) => (
               <Tooth
                 key={`upper-perm-${num}`}
@@ -268,7 +272,7 @@ const DentalChart = ({
           </g>
 
           {/* Arco superior adicional (Fila 2 - ABAJO) */}
-          <g transform={`translate(${CENTER_OFFSET_X}, 46)`}>
+          <g transform={`translate(${CENTER_OFFSET_X}, 78)`}>
             {upperAdditional.map((num, i) => (
               <Tooth
                 key={`upper-add-${num}`}
@@ -281,8 +285,7 @@ const DentalChart = ({
           </g>
 
           {/* Arco inferior permanente (Fila 3) */}
-          <g transform={`translate(${CENTER_OFFSET_X}, 140)`}>
-            {" "}
+          <g transform={`translate(${CENTER_OFFSET_X}, 195)`}>
             {lowerPermanent.map((num, i) => (
               <Tooth
                 key={`lower-perm-${num}`}
@@ -295,7 +298,7 @@ const DentalChart = ({
           </g>
 
           {/* Arco inferior adicional (Fila 4 - ARRIBA) */}
-          <g transform={`translate(${CENTER_OFFSET_X}, 130)`}>
+          <g transform={`translate(${CENTER_OFFSET_X}, 150)`}>
             {lowerAdditional.map((num, i) => (
               <Tooth
                 key={`lower-add-${num}`}

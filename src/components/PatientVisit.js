@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Calendar, User, FileText, Save } from "lucide-react";
+import { Calendar, User, FileText, Save, X, Plus } from "lucide-react";
 import DentalChart from "./DentalChart/DentalChart";
 import ButtonGeneric from "./Common/Button/ButtonGeneric";
 import { getAllPatients } from "@/services";
@@ -33,6 +33,7 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
   const [patients, setPatients] = useState(patient);
   const [selectedFinding, setSelectedFinding] = useState("CARIES");
   const [saving, setSaving] = useState(false);
+  const [isNewVisit, setIsNewVisit] = useState(false);
 
   const loadLastOdontogram = async (patientId) => {
     if (!patientId) return;
@@ -221,6 +222,11 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
   const inputStyle = `w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-700 placeholder:text-slate-400`;
   const cardStyle = "p-5 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow";
 
+  const handleNewVisit = () => {
+    setIsNewVisit(true);
+    handleChange("preObservations", "");
+  };
+
   useEffect(() => {
     if (patient?.id) {
       setFormData(prev => ({
@@ -242,8 +248,8 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
     loadPatients();
   }, []);
 
-  console.log('information pasient::', JSON.stringify(patient));
-  console.log('information formData::', JSON.stringify(formData));
+  // console.log('information pasient::', JSON.stringify(patient));
+  // console.log('information formData::', JSON.stringify(formData));
 
   return (
     <motion.form
@@ -253,7 +259,7 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="lg:col-span-7 bg-slate-50/80 border border-slate-200/80 rounded-2xl p-5 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/70">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 ">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-blue-100 border border-blue-200 overflow-hidden flex items-center justify-center shrink-0">
                 {patient?.image ? (
@@ -276,7 +282,7 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
                   </h2>
                   {patient?.id && (
                     <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">
-                      ID #{patient.id}
+                      Telefono: {patient.phone}
                     </span>
                   )}
                 </div>
@@ -285,10 +291,12 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
                   {patient?.age ? ` • ${patient.age} años` : ""}
                   {patient?.sexo ? ` • ${patient.sexo}` : ""}
                 </p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {patient?.email ? `${patient.email}` : ""}</p>
               </div>
             </div>
 
-            {patient?.identity_card && (
+            {/* {patient?.identity_card && (
               <div className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-left sm:text-right shrink-0">
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   CI / Documento
@@ -297,141 +305,132 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
                   {patient.identity_card}
                 </span>
               </div>
-            )}
-          </div>
+            )} */}
+            <div className="flex items-center gap-2 shrink-0">
+              {patient?.identity_card && (
+                <div className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-left sm:text-right">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    CI / Documento
+                  </span>
+                  <span className="text-xs font-bold text-slate-700">
+                    {patient.identity_card}
+                  </span>
+                </div>
+              )}
 
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label className={labelStyle}>Teléfono</label>
-              <input
-                type="text"
-                readOnly
-                value={patient?.phone || "No registrado"}
-                className={inputStyle}
-              />
-            </div>
-
-            <div>
-              <label className={labelStyle}>Correo electrónico</label>
-              <input
-                type="text"
-                readOnly
-                value={patient?.email || "No registrado"}
-                className={inputStyle}
-              />
-            </div>
-
-            <div>
-              <label className={labelStyle}>Fecha y lugar de nacimiento</label>
-              <input
-                type="text"
-                readOnly
-                value={`${patient?.birth_date || "—"}${patient?.place_of_birth ? ` (${patient.place_of_birth})` : ""}`}
-                className={inputStyle}
-              />
-            </div>
-
-            <div>
-              <label className={labelStyle}>Estado civil</label>
-              <input
-                type="text"
-                readOnly
-                value={patient?.marital_status || "No registrado"}
-                className={inputStyle}
-              />
-            </div>
-
-            <div className="sm:col-span-2 lg:col-span-2">
-              <label className={labelStyle}>Dirección</label>
-              <input
-                type="text"
-                readOnly
-                value={patient?.address || "Sin dirección registrada"}
-                className={inputStyle}
-              />
+              <ButtonGeneric
+                variant="primary"
+                className="mt-4"
+                onClick={handleNewVisit}
+              >
+                <Plus className="w-5 h-5" />
+                Nueva consulta
+              </ButtonGeneric>
             </div>
           </div>
-
-          <div className="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3.5 space-y-2 mt-4">
+          <div className="rounded-xl bg-sky-50/80 border border-sky-200/90 p-3.5 space-y-2 mt-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-900">
                 Última Visita Registrada
               </span>
-              <span className="text-xs font-semibold text-amber-900 bg-amber-100/90 px-2.5 py-0.5 rounded-lg">
+              <span className="text-xs font-semibold text-sky-900 bg-sky-100 px-2.5 py-0.5 rounded-lg">
                 Fecha y Hora de la Ultima Visita
-                {/* {formData?.date
-                    ? formData.date.replace("T", " ")
-                    : "Sin fecha"} */}
               </span>
             </div>
 
             <div>
-              {/* <span className="text-[11px] font-semibold text-amber-900/80 block mb-1">
-                  Última observación previa:
-                </span> */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-amber-900/80 block mb-1">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[11px] font-semibold text-sky-900/90">
                   Última observación previa:
                 </span>
-                <span className="text-xs font-semibold text-amber-900 bg-amber-100/90 px-2.5 py-0.5 rounded-lg">
+                <span className="text-xs font-semibold text-sky-900 bg-sky-100 px-2.5 py-0.5 rounded-lg">
                   {formData?.date
                     ? formData.date.replace("T", " ")
                     : "Sin fecha"}
                 </span>
               </div>
-              <p className="text-xs text-slate-700 bg-white/90 border border-amber-100 rounded-lg p-2.5 min-h-[54px] break-words">
-                {formData?.preObservations?.trim()
-                  ? formData.preObservations
-                  : "Sin observaciones registradas en el formulario."}
-              </p>
+
+              {isNewVisit ? (
+                <textarea
+                  rows={3}
+                  value={formData?.preObservations || ""}
+                  onChange={(e) => handleChange("preObservations", e.target.value)}
+                  placeholder="Escribe la observación de la nueva consulta..."
+                  className="w-full text-xs text-slate-700 bg-white border border-sky-200 rounded-lg p-2.5 focus:ring-2 focus:ring-sky-400/30 focus:border-sky-500 outline-none transition-all resize-y"
+                  autoFocus
+                />
+              ) : (
+                <p className="text-xs text-slate-700 bg-white/95 border border-sky-100 rounded-lg p-2.5 min-h-[54px] break-words">
+                  {formData?.preObservations?.trim()
+                    ? formData.preObservations
+                    : "Sin observaciones registradas en el formulario."}
+                </p>
+              )}
             </div>
           </div>
+
+          <div className="mt-4 mb-4">
+            {/* <label className={labelStyle}>
+              Seleccione el tipo odontológico
+            </label> */}
+
+            <div className="flex flex-wrap gap-3 mt-2">
+              {DENTAL_FINDINGS.map((finding) => (
+                <button
+                  key={finding.value}
+                  type="button"
+                  onClick={() => setSelectedFinding(finding.value)}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl border transition-all ${selectedFinding === finding.value
+                    ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100"
+                    : "border-slate-200 bg-white"
+                    }`}
+                >
+                  <span
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: finding.color }}
+                  />
+
+                  <span className="text-sm font-medium text-slate-700">
+                    {finding.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <DentalChart
+            onMarkTooth={handleMarkTooth}
+            markedTeeth={formData.teethMarks}
+            selectedFinding={selectedFinding}
+          />
+
+
         </div>
       </div>
 
-      <div className="mt-6">
-        <label className={labelStyle}>
-          Seleccione el hallazgo odontológico
-        </label>
 
-        <div className="flex flex-wrap gap-3 mt-2">
-          {DENTAL_FINDINGS.map((finding) => (
-            <button
-              key={finding.value}
-              type="button"
-              onClick={() => setSelectedFinding(finding.value)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl border transition-all ${selectedFinding === finding.value
-                ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100"
-                : "border-slate-200 bg-white"
-                }`}
-            >
-              <span
-                className="w-4 h-4 rounded-full"
-                style={{ backgroundColor: finding.color }}
-              />
 
-              <span className="text-sm font-medium text-slate-700">
-                {finding.label}
-              </span>
-            </button>
-          ))}
-        </div>
+
+      <div className="flex flex-row gap-2">
+        <ButtonGeneric
+          variant="cancelPrimary"
+          className="mt-4"
+          disabled={saving}
+        >
+          <X className="w-5 h-5" />
+          {saving ? "Cancelando..." : "Cancelar"}
+        </ButtonGeneric>
+
+        <ButtonGeneric
+          variant="primary"
+          className="mt-4"
+          disabled={saving}
+        >
+          <Save className="w-5 h-5" />
+          {saving ? "Guardando..." : "Guardar Visita"}
+        </ButtonGeneric>
       </div>
 
-      <DentalChart
-        onMarkTooth={handleMarkTooth}
-        markedTeeth={formData.teethMarks}
-        selectedFinding={selectedFinding}
-      />
-
-      <ButtonGeneric
-        variant="primary"
-        className="mt-4"
-        disabled={saving}
-      >
-        <Save className="w-5 h-5" />
-        {saving ? "Guardando..." : "Guardar Visita"}
-      </ButtonGeneric>
 
     </motion.form >
   );

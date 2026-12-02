@@ -90,6 +90,8 @@ const PatientDataTable = ({ patients, onAddNew, onEdit, onDelete }) => {
         navigate('/visitPage', { state: { patient } });
     };
 
+    console.log('review data patient::', JSON.stringify(patients));
+
     return (
         <div className="flex flex-col h-full animate-in fade-in duration-500">
             <div className="flex flex-col md:flex-row gap-4 mb-6 items-center w-full">
@@ -171,47 +173,46 @@ const PatientDataTable = ({ patients, onAddNew, onEdit, onDelete }) => {
                                         <td className="px-4 py-2">
                                             <div className="flex items-center gap-4">
                                                 <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex-shrink-0">
-                                                    {patient?.Image ? (
-                                                        <img src={patient.Image} className="w-full h-full object-cover" alt="Profile" />
+                                                    {patient?.image ? (
+                                                        <img src={patient.image} className="w-full h-full object-cover" alt="Profile" />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center text-slate-400 uppercase font-bold text-xs">
-                                                            {(patient?.Name?.[0]) || '?'}
+                                                            {(patient?.name?.[0]) || '?'}
                                                         </div>
                                                     )}
                                                 </div>
                                                 <div>
-                                                    {/* Nombre como Link */}
                                                     <div
                                                         onClick={(e) => {
-                                                            e.stopPropagation(); // Evitar que el clic en el link dispare el clic de la fila
+                                                            e.stopPropagation();
                                                             goToVisitPage(patient);
                                                         }}
                                                         className="text-sm font-bold text-slate-700 hover:text-blue-600 hover:underline decoration-2 underline-offset-2 transition-colors"
                                                     >
-                                                        {patient?.Name || 'N/A'} {patient?.FirstSurname || ''}
+                                                        {patient?.name || 'N/A'} {patient?.first_surname || ''}
                                                     </div>
                                                     <div className="text-[11px] text-slate-400 truncate max-w-[150px]">
-                                                        {patient?.Occupation || 'Sin ocupación'}
+                                                        {patient?.occupation || 'Sin ocupación'}
                                                     </div>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-4 py-2 text-sm">
-                                            <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg text-[10px] font-black tracking-tighter border shadow-sm ${patient.Sexo === 'Masculino'
+                                            <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg text-[10px] font-black tracking-tighter border shadow-sm ${patient.sexo === 'Masculino'
                                                 ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                                                 : 'bg-purple-50 text-purple-700 border-purple-200'
                                                 }`}>
-                                                {patient.Sexo}
+                                                {patient.sexo || 'N/A'}
                                             </span>
                                         </td>
                                         <td className="px-4 py-2 text-sm text-slate-500 hidden lg:table-cell">
-                                            {patient?.Phone || 'N/A'}
+                                            {patient?.phone || 'N/A'}
                                         </td>
                                         <td className="px-4 py-2 text-sm text-slate-500 hidden lg:table-cell">
-                                            {patient?.Email || 'N/A'}
+                                            {patient?.email || 'N/A'}
                                         </td>
                                         <td className="px-4 py-2 text-sm text-slate-500 hidden lg:table-cell">
-                                            {patient?.createdAt ? new Date(patient.createdAt).toLocaleDateString() : 'N/A'}
+                                            {patient?.created_at ? new Date(patient.created_at).toLocaleDateString() : 'N/A'}
                                         </td>
                                         <td className="px-4 py-2 text-right">
                                             <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
