@@ -296,21 +296,11 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
               </div>
             </div>
 
-            {/* {patient?.identity_card && (
-              <div className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-left sm:text-right shrink-0">
-                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  CI / Documento
-                </span>
-                <span className="text-xs font-bold text-slate-700">
-                  {patient.identity_card}
-                </span>
-              </div>
-            )} */}
             <div className="flex items-center gap-2 shrink-0">
               {patient?.identity_card && (
                 <div className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-left sm:text-right">
                   <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    CI / Documento
+                    Documento
                   </span>
                   <span className="text-xs font-bold text-slate-700">
                     {patient.identity_card}
@@ -370,10 +360,6 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
           </div>
 
           <div className="mt-4 mb-4">
-            {/* <label className={labelStyle}>
-              Seleccione el tipo odontológico
-            </label> */}
-
             <div className="flex flex-wrap gap-3 mt-2">
               {DENTAL_FINDINGS.map((finding) => (
                 <button
@@ -403,13 +389,8 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
             markedTeeth={formData.teethMarks}
             selectedFinding={selectedFinding}
           />
-
-
         </div>
       </div>
-
-
-
 
       <div className="flex flex-row gap-2">
         <ButtonGeneric
@@ -430,8 +411,6 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
           {saving ? "Guardando..." : "Guardar Visita"}
         </ButtonGeneric>
       </div>
-
-
     </motion.form >
   );
 };

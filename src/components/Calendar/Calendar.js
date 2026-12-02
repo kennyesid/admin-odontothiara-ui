@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Calendar as CalendarIcon, 
-  Plus, 
-  Clock, 
-  Eye, 
-  Search, 
-  Stethoscope, 
-  Trash2, 
-  CalendarPlus, 
-  ChevronLeft, 
+import {
+  Calendar as CalendarIcon,
+  Plus,
+  Clock,
+  Eye,
+  Search,
+  Stethoscope,
+  Trash2,
+  CalendarPlus,
+  ChevronLeft,
   ChevronRight,
   User
 } from 'lucide-react';
@@ -52,11 +52,11 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
       return appointments.filter(appt => {
         const apptDate = new Date(appt.date);
         const matchesMonth = apptDate.getMonth() === currentMonth && apptDate.getFullYear() === currentYear;
-        
+
         // Buscar por nombre del paciente
         const patientName = getPatientName(appt.patientId).toLowerCase();
         const matchesSearch = !searchQuery || patientName.includes(searchQuery.toLowerCase());
-        
+
         return matchesMonth && matchesSearch;
       }).sort((a, b) => new Date(a.date) - new Date(b.date));
     } else { // visits
@@ -66,15 +66,15 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
           patient.visits.forEach(visit => {
             const visitDate = new Date(visit.date);
             const matchesMonth = visitDate.getMonth() === currentMonth && visitDate.getFullYear() === currentYear;
-            
+
             const patientName = (patient.name || `${patient.Name || ''} ${patient.FirstSurname || ''}`).trim().toLowerCase();
             const matchesSearch = !searchQuery || patientName.includes(searchQuery.toLowerCase());
-            
+
             if (matchesMonth && matchesSearch) {
-              allVisits.push({ 
-                ...visit, 
-                patientName: patient.name || `${patient.Name || ''} ${patient.FirstSurname || ''}`.trim(), 
-                patientId: patient.id 
+              allVisits.push({
+                ...visit,
+                patientName: patient.name || `${patient.Name || ''} ${patient.FirstSurname || ''}`.trim(),
+                patientId: patient.id
               });
             }
           });
@@ -85,7 +85,7 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
   };
 
   const monthEvents = getMonthEvents();
-  
+
   // Eventos del día seleccionado (o todos los del mes si no hay día seleccionado)
   const dayEvents = selectedDate ? monthEvents.filter(event => {
     const eventDay = new Date(event.date).getDate();
@@ -123,29 +123,27 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
 
   return (
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-500">
-      
+
       {/* Controles superiores (Filtros y Búsqueda) */}
       <div className="flex flex-col lg:flex-row items-center justify-between gap-4 bg-slate-50 p-4 rounded-3xl border border-slate-100 shadow-sm flex-shrink-0">
-        
+
         {/* Selector de Vista (Citas vs Visitas) */}
         <div className="flex bg-slate-200/60 p-1.5 rounded-2xl w-full lg:w-auto">
           <button
             onClick={() => { setViewMode('appointments'); setSelectedDate(null); setSearchQuery(''); }}
-            className={`flex-1 lg:flex-none px-5 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all ${
-              viewMode === 'appointments' 
-                ? 'bg-[#052a3d] text-white shadow-md' 
+            className={`flex-1 lg:flex-none px-5 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all ${viewMode === 'appointments'
+                ? 'bg-[#052a3d] text-white shadow-md'
                 : 'text-slate-600 hover:text-slate-800'
-            }`}
+              }`}
           >
             <Clock className="w-4 h-4" /> Citas
           </button>
           <button
             onClick={() => { setViewMode('visits'); setSelectedDate(null); setSearchQuery(''); }}
-            className={`flex-1 lg:flex-none px-5 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all ${
-              viewMode === 'visits' 
-                ? 'bg-[#117192] text-white shadow-md' 
+            className={`flex-1 lg:flex-none px-5 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all ${viewMode === 'visits'
+                ? 'bg-[#117192] text-white shadow-md'
                 : 'text-slate-600 hover:text-slate-800'
-            }`}
+              }`}
           >
             <Stethoscope className="w-4 h-4" /> Visitas
           </button>
@@ -166,10 +164,10 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
 
       {/* Contenedor Principal (Grid del Calendario + Lista de Eventos) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
+
         {/* LADO IZQUIERDO: Calendario (Columnas 1 a 7) */}
         <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-100 p-5 shadow-xl shadow-slate-200/20">
-          
+
           {/* Header del Calendario (Navegación de Meses) */}
           <div className="flex items-center justify-between mb-6 px-2">
             <h2 className="text-lg font-black text-[#052a3d] uppercase tracking-wide flex items-center gap-2">
@@ -177,15 +175,15 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
               {new Date(currentYear, currentMonth).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
             </h2>
             <div className="flex gap-2">
-              <button 
-                onClick={handlePrevMonth} 
+              <button
+                onClick={handlePrevMonth}
                 className="p-2 hover:bg-slate-100 active:scale-95 border border-slate-200 rounded-xl transition-all text-slate-600 hover:text-[#052a3d]"
                 title="Mes Anterior"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <button 
-                onClick={handleNextMonth} 
+              <button
+                onClick={handleNextMonth}
                 className="p-2 hover:bg-slate-100 active:scale-95 border border-slate-200 rounded-xl transition-all text-slate-600 hover:text-[#052a3d]"
                 title="Siguiente Mes"
               >
@@ -197,11 +195,10 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
           {/* Días de la Semana */}
           <div className="grid grid-cols-7 gap-1.5 text-center mb-2">
             {['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'].map((day, idx) => (
-              <div 
-                key={day} 
-                className={`text-xs font-black tracking-wider uppercase py-2 rounded-xl ${
-                  idx === 0 || idx === 6 ? 'text-rose-500 bg-rose-50/50' : 'text-[#052a3d]/80 bg-slate-50'
-                }`}
+              <div
+                key={day}
+                className={`text-xs font-black tracking-wider uppercase py-2 rounded-xl ${idx === 0 || idx === 6 ? 'text-rose-500 bg-rose-50/50' : 'text-[#052a3d]/80 bg-slate-50'
+                  }`}
               >
                 {day}
               </div>
@@ -214,12 +211,12 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
             {Array.from({ length: firstDay }, (_, idx) => (
               <div key={`empty-${idx}`} className="aspect-square p-2" />
             ))}
-            
+
             {/* Días del mes */}
             {Array.from({ length: daysInMonth }, (_, i) => {
               const day = i + 1;
               const cellDateStr = `${currentYear}-${(currentMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-              
+
               // Contar eventos del día
               const dayEventsCount = monthEvents.filter(event => {
                 const eventDate = new Date(event.date);
@@ -228,25 +225,24 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
 
               const isSelected = selectedDate === cellDateStr;
               const isToday = new Date().toDateString() === new Date(currentYear, currentMonth, day).toDateString();
-              
+
               // Colores de eventos
               const dotColor = viewMode === 'appointments' ? 'bg-[#117192]' : 'bg-emerald-500';
 
               return (
                 <motion.div
                   key={day}
-                  className={`aspect-square p-1.5 flex flex-col items-center justify-between cursor-pointer rounded-2xl relative border transition-all ${
-                    isSelected 
-                      ? 'bg-[#052a3d] border-[#052a3d] text-white shadow-lg font-bold scale-[1.03] shadow-blue-900/10' 
+                  className={`aspect-square p-1.5 flex flex-col items-center justify-between cursor-pointer rounded-2xl relative border transition-all ${isSelected
+                      ? 'bg-[#052a3d] border-[#052a3d] text-white shadow-lg font-bold scale-[1.03] shadow-blue-900/10'
                       : isToday
                         ? 'bg-[#bde0eeff]/50 border-[#117192] text-[#052a3d] font-bold'
                         : 'bg-slate-50/50 hover:bg-slate-100/80 border-slate-100 text-slate-700 hover:scale-[1.02]'
-                  }`}
+                    }`}
                   onClick={() => handleDateClick(day)}
                   whileTap={{ scale: 0.96 }}
                 >
                   <span className="text-sm font-semibold self-start ml-0.5 mt-0.5">{day}</span>
-                  
+
                   {/* Indicador de eventos */}
                   {dayEventsCount > 0 && (
                     <div className="flex items-center gap-1 mt-auto">
@@ -264,20 +260,20 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
 
         {/* LADO DERECHO: Eventos/Detalles (Columnas 8 a 12) */}
         <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-100 p-5 shadow-xl shadow-slate-200/20 flex flex-col self-stretch max-h-[500px]">
-          
+
           {/* Header de la sección de eventos */}
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <h3 className="text-md font-black text-[#052a3d] flex items-center gap-2">
               <Clock className="w-5 h-5 text-[#117192]" />
-              {selectedDate 
-                ? `Citas del ${new Date(selectedDate + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}` 
+              {selectedDate
+                ? `Citas del ${new Date(selectedDate + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`
                 : `${viewMode === 'appointments' ? 'Citas' : 'Visitas'} del Mes`
               }
               <span className="bg-slate-100 text-slate-700 text-xs px-2.5 py-1 rounded-full font-bold">
                 {dayEvents.length}
               </span>
             </h3>
-            
+
             {selectedDate && (
               <button
                 onClick={handleClearSelection}
@@ -295,7 +291,7 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
               {dayEvents.length > 0 ? (
                 dayEvents.map(event => {
                   const patientImg = getPatientImage(event.patientId);
-                  
+
                   return (
                     <motion.div
                       key={event.id}
@@ -322,7 +318,7 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
                         <span className="font-bold text-slate-800 text-sm block truncate">
                           {viewMode === 'appointments' ? getPatientName(event.patientId) : event.patientName}
                         </span>
-                        
+
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1 font-semibold">
                           <Clock className="w-3.5 h-3.5 text-[#117192]" />
                           <span>
@@ -363,9 +359,9 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
                   );
                 })
               ) : (
-                <motion.div 
-                  initial={{ opacity: 0 }} 
-                  animate={{ opacity: 1 }} 
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
                   className="flex flex-col items-center justify-center text-center py-12 px-4 h-full"
                 >
                   <div className="w-14 h-14 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center text-slate-300 mb-3">
@@ -373,12 +369,12 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
                   </div>
                   <p className="text-sm font-bold text-slate-700">Sin eventos agendados</p>
                   <p className="text-xs text-slate-400 max-w-[200px] mt-1">
-                    {selectedDate 
-                      ? 'No hay eventos planificados para el día seleccionado.' 
+                    {selectedDate
+                      ? 'No hay eventos planificados para el día seleccionado.'
                       : `No hay eventos registrados en este mes.`
                     }
                   </p>
-                  
+
                   {viewMode === 'appointments' && selectedDate && onAddAppointmentClick && (
                     <button
                       onClick={() => onAddAppointmentClick(selectedDate)}
