@@ -36,6 +36,11 @@
             ]
       },
       "devDependencies": {
-            "craco": "^0.0.3"
+            "@types/jest": "^30.0.0",
+            "@types/node": "^26.6.11",
+            "@types/react": "^19.3.3",
+            "@types/react-dom": "^19.3.0",
+            "craco": "^0.0.3",
+            "typescript": "^5.9.3"
       }
 }

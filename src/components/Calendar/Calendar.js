@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calendar as CalendarIcon,
@@ -11,15 +12,19 @@ import {
   CalendarPlus,
   ChevronLeft,
   ChevronRight,
-  User
+  User,
+  ArrowRight
 } from 'lucide-react';
+import { getPatientById } from '@/services/user/UserService';
 
 const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppointmentClick }) => {
+  const navigate = useNavigate();
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [selectedDate, setSelectedDate] = useState(null);
   const [viewMode, setViewMode] = useState('appointments'); // 'appointments' o 'visits'
   const [searchQuery, setSearchQuery] = useState('');
+  const [navigatingId, setNavigatingId] = useState(null);
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const firstDay = new Date(currentYear, currentMonth, 1).getDay();
@@ -119,6 +124,35 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
       setCurrentMonth(prev => prev + 1);
     }
     setSelectedDate(null);
+  };
+
+  /**
+   * Redirige a la vista de consulta médica (VisitPage -> PatientVisit)
+   * pasando los datos completos del paciente y la cita seleccionada.
+   */
+  const handleGoToVisit = async (event) => {
+    if (navigatingId === event.id) return;
+
+    setNavigatingId(event.id);
+    try {
+      let patient = patients.find(p => String(p.id) === String(event.patientId)) || null;
+
+      if (event.patientId && (!patient || !patient.first_surname)) {
+        const res = await getPatientById(event.patientId);
+        if (res?.code === 200 && res?.content) {
+          patient = res.content;
+        }
+      }
+
+      navigate('/visitPage', {
+        state: {
+          patient: patient || (event.patientId ? { id: event.patientId } : null),
+          appointment: event
+        }
+      });
+    } finally {
+      setNavigatingId(null);
+    }
   };
 
   return (
@@ -327,9 +361,27 @@ const CalendarView = ({ appointments, patients, onDeleteAppointment, onAddAppoin
                         </div>
 
                         {viewMode === 'appointments' ? (
-                          <span className="text-slate-600 text-xs mt-2 block bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
-                            {event.description}
-                          </span>
+                          <>
+                            <span className="text-slate-600 text-xs mt-2 block bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
+                              {event.description}
+                            </span>
+                            <div className="mt-3 flex justify-end">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleGoToVisit(event);
+                                }}
+                                disabled={navigatingId === event.id}
+                                className="px-3.5 py-2 bg-[#117192] hover:bg-[#052a3d] disabled:opacity-60 text-white text-xs font-bold rounded-xl inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                                title="Ir a la consulta médica de este paciente"
+                              >
+                                <Stethoscope className="w-3.5 h-3.5" />
+                                <span>{navigatingId === event.id ? 'Abriendo consulta...' : 'Ir a consulta médica'}</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </>
                         ) : (
                           <div className="text-slate-600 text-xs mt-2 space-y-1 bg-white p-2.5 rounded-lg border border-slate-100">
                             {event.preObservations && (
