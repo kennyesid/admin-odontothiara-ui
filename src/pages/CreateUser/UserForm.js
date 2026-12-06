@@ -13,6 +13,7 @@ import { cutImageAndSetBase64 } from '@/utils/imageUtil';
 import { STYLE_ROOT } from '@/styles/styleGeneric';
 import ButtonGeneric from '@/components/Common/Button/ButtonGeneric';
 import { getFlatQuestionsByGroupId } from '@/services/medical/medicalQuestionsService';
+import { ResponsiveModal } from '@/components/Common/Modal/Generic2026/ResponsiveModal';
 
 const options = [
     {
@@ -33,6 +34,49 @@ const options = [
     }
 ];
 
+const AVATARS = [
+    {
+        id: "avatar-1",
+        name: "Avatar 1",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Felix",
+    },
+    {
+        id: "avatar-2",
+        name: "Avatar 2",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Aneka",
+    },
+    {
+        id: "avatar-3",
+        name: "Avatar 3",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Oliver",
+    },
+    {
+        id: "avatar-4",
+        name: "Avatar 4",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Maria",
+    },
+    {
+        id: "avatar-5",
+        name: "Avatar 5",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Jack",
+    },
+    {
+        id: "avatar-6",
+        name: "Avatar 6",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Sophia",
+    },
+    {
+        id: "avatar-7",
+        name: "Avatar 7",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Alexander",
+    },
+    {
+        id: "avatar-8",
+        name: "Avatar 8",
+        url: "https://api.dicebear.com/9.x/avataaars/svg?seed=Isabella",
+    },
+];
+
 const UserForm = ({ formData, setFormData, onSave }) => {
     const [step, setStep] = useState(1);
     const fileInputRef = useRef(null);
@@ -40,6 +84,11 @@ const UserForm = ({ formData, setFormData, onSave }) => {
 
     const [dynamicQuestions, setDynamicQuestions] = useState([]);
     const [loadingQuestions, setLoadingQuestions] = useState(true);
+
+    const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+    const [selectedAvatar, setSelectedAvatar] = useState(
+        formData.Image || AVATARS[0].url
+    );
 
     const totalSteps = 2;
     const isFemale = formData.Sexo === "Femenino";
@@ -151,6 +200,20 @@ const UserForm = ({ formData, setFormData, onSave }) => {
         }
     };
 
+    const handleOpenAvatarModal = () => {
+        setSelectedAvatar(formData.Image || AVATARS[0].url);
+        setIsAvatarModalOpen(true);
+    };
+
+    const handleConfirmAvatar = () => {
+        updateField("Image", selectedAvatar);
+        setIsAvatarModalOpen(false);
+    };
+
+    const handleCloseAvatarModal = () => {
+        setIsAvatarModalOpen(false);
+    };
+
     const labelStyle = "block text-xs font-semibold text-slate-500  tracking-wider mb-1 ml-1";
     const inputStyle = (fieldName) => `w-full px-2 py-1.5 bg-slate-50 border ${errors[fieldName] ? 'border-red-400 ring-2 ring-red-50' : 'border-slate-200'} rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-700 placeholder:text-slate-400`;
     const cardStyle = "p-5 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow";
@@ -202,7 +265,7 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-3">
                             <div className="flex flex-col md:flex-row gap-10">
                                 <div className="flex flex-col items-center gap-4">
-                                    <div className="relative group">
+                                    {/* <div className="relative group">
                                         <div className="w-28 h-28 rounded-3xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden transition-all group-hover:border-blue-400">
                                             {formData.Image ? (
                                                 <img src={formData.Image} alt="Profile" className="w-full h-full object-cover" />
@@ -216,7 +279,36 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                                         >
                                             <Upload size={16} />
                                         </button>
+                                    </div> */}
+
+                                    <div className="flex flex-col items-center gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={handleOpenAvatarModal}
+                                            className="relative group cursor-pointer"
+                                        >
+                                            <div className="w-28 h-28 rounded-3xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden transition-all group-hover:border-blue-400 group-hover:shadow-lg">
+                                                {formData.Image ? (
+                                                    <img
+                                                        src={formData.Image}
+                                                        alt="Avatar del usuario"
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <User className="text-slate-400 w-10 h-10 group-hover:text-blue-500 transition-colors" />
+                                                )}
+                                            </div>
+
+                                            <span className="absolute -bottom-2 -right-2 p-2 rounded-xl shadow-lg bg-[#052A3D] text-white group-hover:scale-110 transition-transform">
+                                                <Camera size={16} />
+                                            </span>
+                                        </button>
+
+                                        <span className="text-xs text-slate-500 font-medium">
+                                            Seleccionar avatar
+                                        </span>
                                     </div>
+
                                     <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleImageChange} />
                                 </div>
 
@@ -430,6 +522,80 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                     )}
                 </div>
             </div>
+
+            <ResponsiveModal
+                isOpen={isAvatarModalOpen}
+                onClose={handleCloseAvatarModal}
+                onConfirm={handleConfirmAvatar}
+                title="Seleccionar avatar"
+                subtitle="Elige la imagen que representará tu perfil"
+                size="xl"
+                confirmText="Usar este avatar"
+                cancelText="Cancelar"
+                enableButtonConfirm={true}
+            >
+                <div className="space-y-4">
+                    <div className="text-center">
+                        <p className="text-sm text-slate-500">
+                            Selecciona uno de los siguientes avatares.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                        {AVATARS.map((avatar) => {
+                            const isSelected = selectedAvatar === avatar.url;
+
+                            return (
+                                <button
+                                    key={avatar.id}
+                                    type="button"
+                                    onClick={() => setSelectedAvatar(avatar.url)}
+                                    className={`relative flex flex-col items-center gap-2 p-2 rounded-2xl border-2 transition-all ${isSelected
+                                        ? "border-blue-500 bg-blue-50 shadow-md scale-105"
+                                        : "border-slate-100 hover:border-blue-200 hover:bg-slate-50"
+                                        }`}
+                                >
+                                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white border border-slate-200">
+                                        <img
+                                            src={avatar.url}
+                                            alt={avatar.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+
+                                    <span className="text-xs font-medium text-slate-600">
+                                        {avatar.name}
+                                    </span>
+
+                                    {isSelected && (
+                                        <span className="absolute top-1 right-1 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center text-white">
+                                            <CheckCircle2 size={14} />
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="pt-4 border-t border-slate-100 flex items-center gap-3">
+                        <img
+                            src={selectedAvatar}
+                            alt="Avatar seleccionado"
+                            className="w-12 h-12 rounded-full border border-slate-200"
+                        />
+
+                        <div>
+                            <p className="text-sm font-semibold text-slate-700">
+                                Avatar seleccionado
+                            </p>
+                            <p className="text-xs text-slate-400">
+                                Esta será la imagen de perfil del usuario.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </ResponsiveModal>
+
         </div>
     );
 
