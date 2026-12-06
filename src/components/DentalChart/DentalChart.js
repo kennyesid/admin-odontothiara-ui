@@ -234,7 +234,7 @@ const DentalChart = ({
     );
   };
 
-  const CHART_WIDTH = 750;
+  const CHART_WIDTH = 780;
   const CENTER_OFFSET_X = 10;
 
   return (

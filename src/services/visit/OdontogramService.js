@@ -1,6 +1,7 @@
 
 import { DENTAL_POINTS } from '@/constants/DentalConstants';
 import { DatabaseService } from '@/lib/database/databaseService';
+// import { patientDatabaseService } from '@/services/user/UserService'
 
 // ============================================
 // CONFIGURACIÓN
@@ -43,6 +44,20 @@ const odontogramSurfaceService = new DatabaseService(
     groupId,
     true
 );
+
+const odontogramTreatmentService = new DatabaseService(
+    "odontogram_treatments",
+    groupId,
+    true
+);
+
+const movementService = new DatabaseService(
+    "movements",
+    groupId,
+    true
+);
+
+export const patientDatabaseService = new DatabaseService("patients", groupId, true);
 
 // ============================================
 // RESPUESTA GENÉRICA
@@ -472,6 +487,112 @@ export async function deleteOdontogramSurface(id) {
     }
 }
 
+// export const saveOdontogram = async ({
+//     patientId,
+//     dentistId,
+//     appointmentId = null,
+//     visitDate,
+//     preObservations,
+//     postObservations,
+//     teethMarks,
+// }) => {
+//     try {
+//         // 1. Guardar el encabezado del odontograma.
+//         const odontogramResult = await odontogramService.create({
+//             patient_id: patientId,
+//             dentist_id: dentistId,
+//             appointment_id: appointmentId,
+//             visit_date: visitDate,
+//             pre_observations: preObservations,
+//             post_observations: postObservations,
+//             notes: null,
+//         });
+
+//         if (!odontogramResult?.id) {
+//             throw new Error(
+//                 odontogramResult?.message || "No se pudo crear el odontograma"
+//             );
+//         }
+
+//         const odontogramId = odontogramResult.id;
+
+//         // 2. Recorrer los dientes que tienen hallazgos.
+//         for (const [toothNumber, surfaces] of Object.entries(teethMarks)) {
+//             const selectedSurfaces = Object.entries(surfaces).filter(
+//                 ([, finding]) => Boolean(finding)
+//             );
+
+//             if (selectedSurfaces.length === 0) continue;
+
+//             const toothNumberValue = Number(toothNumber);
+
+//             const dentition =
+//                 toothNumberValue >= 51 && toothNumberValue <= 85
+//                     ? "TEMPORARY"
+//                     : "PERMANENT";
+
+//             // 3. Crear el registro del diente.
+//             const toothResult = await odontogramToothService.create({
+//                 odontogram_id: odontogramId,
+//                 tooth_number: toothNumberValue,
+//                 dentition,
+//                 tooth_condition: null,
+//                 notes: null,
+//             });
+
+//             if (!toothResult?.id) {
+//                 throw new Error(
+//                     toothResult?.message ||
+//                     `No se pudo guardar el diente ${toothNumber}`
+//                 );
+//             }
+
+//             const toothId = toothResult.id;
+
+//             // 4. Crear los hallazgos de cada superficie.
+//             for (const [surfaceId, finding] of selectedSurfaces) {
+//                 const point = DENTAL_POINTS.find(
+//                     (item) => item.id === surfaceId
+//                 );
+
+//                 if (!point) {
+//                     throw new Error(
+//                         `No se encontró la superficie ${surfaceId}`
+//                     );
+//                 }
+
+//                 const surfaceResult = await odontogramSurfaceService.create({
+//                     tooth_id: toothId,
+//                     surface: point.surface,
+//                     finding,
+//                     notes: null,
+//                 });
+
+//                 if (!surfaceResult?.id) {
+//                     throw new Error(
+//                         surfaceResult?.message ||
+//                         `No se pudo guardar la superficie ${surfaceId}`
+//                     );
+//                 }
+//             }
+//         }
+
+//         return {
+//             code: 200,
+//             message: "Odontograma registrado correctamente",
+//             content: odontogramResult.content,
+//         };
+//     } catch (error) {
+//         console.error("Error guardando odontograma:", error);
+
+//         return {
+//             code: 500,
+//             message: error.message || "Error al registrar el odontograma",
+//             content: null,
+//         };
+//     }
+// };
+
 export const saveOdontogram = async ({
     patientId,
     dentistId,
@@ -480,9 +601,34 @@ export const saveOdontogram = async ({
     preObservations,
     postObservations,
     teethMarks,
+    treatments = [],
+    amountPaid = 0,
+    previousBalance = 0,
 }) => {
     try {
-        // 1. Guardar el encabezado del odontograma.
+        const paid = Number(amountPaid);
+        const balance = Number(previousBalance);
+
+        const totalTreatmentsAmount = treatments.reduce(
+            (total, treatment) =>
+                total + Number(treatment.final_price || 0),
+            0
+        );
+
+        if (paid < 0 || balance < 0) {
+            throw new Error("Los importes no pueden ser negativos.");
+        }
+
+        if (paid > balance + totalTreatmentsAmount) {
+            throw new Error(
+                "El pago no puede superar el saldo pendiente total."
+            );
+        }
+
+        const newBalance =
+            balance + totalTreatmentsAmount - paid;
+
+        // 1. Crear encabezado del odontograma.
         const odontogramResult = await odontogramService.create({
             patient_id: patientId,
             dentist_id: dentistId,
@@ -494,14 +640,12 @@ export const saveOdontogram = async ({
         });
 
         if (!odontogramResult?.id) {
-            throw new Error(
-                odontogramResult?.message || "No se pudo crear el odontograma"
-            );
+            throw new Error("No se pudo crear el odontograma.");
         }
 
         const odontogramId = odontogramResult.id;
 
-        // 2. Recorrer los dientes que tienen hallazgos.
+        // 2. Guardar dientes y superficies.
         for (const [toothNumber, surfaces] of Object.entries(teethMarks)) {
             const selectedSurfaces = Object.entries(surfaces).filter(
                 ([, finding]) => Boolean(finding)
@@ -516,7 +660,6 @@ export const saveOdontogram = async ({
                     ? "TEMPORARY"
                     : "PERMANENT";
 
-            // 3. Crear el registro del diente.
             const toothResult = await odontogramToothService.create({
                 odontogram_id: odontogramId,
                 tooth_number: toothNumberValue,
@@ -527,14 +670,12 @@ export const saveOdontogram = async ({
 
             if (!toothResult?.id) {
                 throw new Error(
-                    toothResult?.message ||
-                    `No se pudo guardar el diente ${toothNumber}`
+                    `No se pudo guardar el diente ${toothNumber}.`
                 );
             }
 
             const toothId = toothResult.id;
 
-            // 4. Crear los hallazgos de cada superficie.
             for (const [surfaceId, finding] of selectedSurfaces) {
                 const point = DENTAL_POINTS.find(
                     (item) => item.id === surfaceId
@@ -542,7 +683,7 @@ export const saveOdontogram = async ({
 
                 if (!point) {
                     throw new Error(
-                        `No se encontró la superficie ${surfaceId}`
+                        `No se encontró la superficie ${surfaceId}.`
                     );
                 }
 
@@ -555,24 +696,85 @@ export const saveOdontogram = async ({
 
                 if (!surfaceResult?.id) {
                     throw new Error(
-                        surfaceResult?.message ||
-                        `No se pudo guardar la superficie ${surfaceId}`
+                        `No se pudo guardar la superficie ${surfaceId}.`
                     );
                 }
             }
         }
 
+        // 3. Guardar tratamientos asociados al odontograma.
+        for (const treatment of treatments) {
+            const originalPrice = Number(treatment.original_price || 0);
+            const finalPrice = Number(treatment.final_price || 0);
+            const quantity = Number(treatment.quantity || 1);
+
+            const treatmentResult =
+                await odontogramTreatmentService.create({
+                    odontogram_id: odontogramId,
+                    treatment_type_id: treatment.id,
+                    treatment_name: treatment.name,
+                    original_price: originalPrice,
+                    final_price: finalPrice,
+                    discount: Math.max(0, originalPrice - finalPrice),
+                    quantity,
+                    subtotal: finalPrice * quantity,
+                });
+
+            if (!treatmentResult?.id) {
+                throw new Error(
+                    `No se pudo guardar el tratamiento ${treatment.name}.`
+                );
+            }
+        }
+
+        // 4. Registrar movimiento económico.
+        const movementResult = await movementService.create({
+            patient_id: patientId,
+            odontogram_id: odontogramId,
+            movement_type: "CONSULTATION",
+            previous_balance: balance,
+            total_treatments_amount: totalTreatmentsAmount,
+            amount_paid: paid,
+            new_balance: newBalance,
+            description: "Movimiento generado por visita odontológica.",
+        });
+
+        if (!movementResult?.id) {
+            throw new Error("No se pudo registrar el movimiento económico.");
+        }
+
+        // 5. Actualizar el saldo del paciente.
+        const patientUpdateResult = await patientDatabaseService.update(
+            "id",
+            patientId,
+            {
+                balance: newBalance,
+            }
+        );
+
+        if (!patientUpdateResult) {
+            throw new Error("No se pudo actualizar el saldo del paciente.");
+        }
+
         return {
             code: 200,
-            message: "Odontograma registrado correctamente",
-            content: odontogramResult.content,
+            message: "Visita registrada correctamente.",
+            content: {
+                odontogram: odontogramResult,
+                movement: movementResult,
+                previousBalance: balance,
+                totalTreatmentsAmount,
+                amountPaid: paid,
+                newBalance,
+            },
         };
+
     } catch (error) {
         console.error("Error guardando odontograma:", error);
 
         return {
             code: 500,
-            message: error.message || "Error al registrar el odontograma",
+            message: error.message || "Error al registrar la visita.",
             content: null,
         };
     }

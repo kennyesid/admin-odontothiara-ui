@@ -18,33 +18,47 @@ const UserMain = () => {
   // const [patientData, setPatientData] = useState(INITIAL_PATIENT_STATE);
   const [patientData, setPatientData] = useState([]);
 
-  const handleSave = async (intoPatientData) => {
-    const responseUserService = await saveOrUpdatePatient(intoPatientData);
+  useEffect(() => {
+    const loadPatients = async () => {
+      const response = await getAllPatients();
 
-    if (responseUserService) {
+      if (response.code === 200) {
+        setPatients(response.content);
+      } else {
+        console.error(response.message);
+      }
+    };
+
+    loadPatients();
+  }, []);
+
+  const handleSave = async (intoPatientData) => {
+    console.log("intoPatientData", JSON.stringify(intoPatientData));
+    const response = await saveOrUpdatePatient(intoPatientData);
+
+    if (response.code === 200 || response.code === 201) {
       showToast(
         "Registro Exitoso",
-        `El paciente ha sido guardado en la base de datos.`,
+        "El paciente ha sido guardado en la base de datos.",
         "success"
       );
-    }
 
-    const response = await getAllPatients();
-    if (response.code === 200) {
-      setPatientData(response.content);
+      const patientsResponse = await getAllPatients();
+
+      if (patientsResponse.code === 200) {
+        setPatients(patientsResponse.content);
+      }
+
+      setPatientData({});
+      setView("userIndex");
     } else {
       console.error(response.message);
     }
-
-    setView("userIndex");
-
-    // const updatedPatients = await getAllPatients();
-    // setPatients(updatedPatients);
-    // setView("userIndex");
   };
 
   const handleNewUser = () => {
     setLevelSection(1);
+    setPatientData({});
     setView("userForm");
   };
 
@@ -66,18 +80,18 @@ const UserMain = () => {
     setView("userForm");
   };
 
-  useEffect(() => {
-    const loadPatients = async () => {
-      const response = await getAllPatients();
+  // useEffect(() => {
+  //   const loadPatients = async () => {
+  //     const response = await getAllPatients();
 
-      if (response.code === 200) {
-        setPatientData(response.content);
-      } else {
-        console.error(response.message);
-      }
-    };
-    loadPatients();
-  }, []);
+  //     if (response.code === 200) {
+  //       setPatientData(response.content);
+  //     } else {
+  //       console.error(response.message);
+  //     }
+  //   };
+  //   loadPatients();
+  // }, []);
 
   return (
     // <div className="h-full w-full font-sans flex flex-col overflow-hidden">
@@ -106,11 +120,17 @@ const UserMain = () => {
                 </div>
               </div>
               <UserDataTable
+                patients={patients}
+                onAddNew={handleNewUser}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+              {/* <UserDataTable
                 patients={patientData}
                 onAddNew={() => setView("userForm")}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
-              />
+              /> */}
             </div>
           </div>
         </div>

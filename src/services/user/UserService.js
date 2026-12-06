@@ -12,6 +12,36 @@ const patientDatabaseService = new DatabaseService('patients', groupId, true);
 // PATIENT SERVICES
 // ========================================================
 
+const mapPatientToDbPayload = (patient = {}) => {
+    const payload = {
+        group_id: patient.group_id ?? patient.groupId ?? 1,
+        rol_id: patient.rol_id ?? patient.rolId ?? 2,
+        name: patient.name ?? patient.Name ?? null,
+        first_surname: patient.first_surname ?? patient.FirstSurname ?? null,
+        second_surname: patient.second_surname ?? patient.SecondSurname ?? null,
+        image: patient.image ?? patient.Image ?? null,
+        age: patient.age ?? patient.Age ?? null,
+        sexo: patient.sexo ?? patient.Sexo ?? null,
+        birth_date: patient.birth_date ?? patient.BirthDate ?? null,
+        place_of_birth: patient.place_of_birth ?? patient.PlaceOfBirth ?? null,
+        occupation: patient.occupation ?? patient.Occupation ?? null,
+        marital_status: patient.marital_status ?? patient.MaritalStatus ?? null,
+        address: patient.address ?? patient.Address ?? null,
+        identity_card: patient.identity_card ?? patient.IdentityCard ?? null,
+        email: patient.email ?? patient.Email ?? null,
+        phone: patient.phone ?? patient.Phone ?? null,
+    };
+
+    // Elimina claves undefined para no sobrescribir con null si no vienen
+    Object.keys(payload).forEach((key) => {
+        if (payload[key] === undefined) {
+            delete payload[key];
+        }
+    });
+
+    return payload;
+};
+
 export async function getAllPatients() {
     try {
         const patients = await patientDatabaseService.getAll('id', true);
@@ -110,35 +140,82 @@ export async function createPatient(patientData) {
 /**
  * Actualizar los datos de un paciente.
  */
+// export async function saveOrUpdatePatient(patient) {
+//     try {
+//         let result;
+//         let statusCode = 200;
+//         let successMessage = "";
+
+//         // Verificamos si tiene un ID válido para decidir si actualizamos o creamos
+//         if (patient.id) {
+//             // Intentamos actualizar
+//             const updates = { ...patient };
+//             delete updates.id; // Evitamos mandar el ID en el objeto de campos a actualizar por seguridad
+
+//             const updatedPatient = await patientDatabaseService.update('id', patient.id, updates);
+
+//             if (updatedPatient) {
+//                 result = updatedPatient;
+//                 successMessage = "Paciente actualizado con éxito";
+//             } else {
+//                 // Si el ID venía pero no se encontró en la base de datos, lo creamos (o forzamos inserción)
+//                 result = await patientDatabaseService.create(patient);
+//                 statusCode = 201;
+//                 successMessage = "Paciente creado con éxito (ID no encontrado previamente)";
+//             }
+//         } else {
+//             // No tiene ID, por lo tanto es un registro nuevo
+//             const newPatientData = { ...patient };
+//             delete newPatientData.id; // Limpiamos por si viene vacío o null
+
+//             result = await patientDatabaseService.create(newPatientData);
+//             statusCode = 201;
+//             successMessage = "Paciente creado con éxito";
+//         }
+
+//         return {
+//             code: statusCode,
+//             message: successMessage,
+//             content: result
+//         };
+
+//     } catch (error) {
+//         console.error("Error en saveOrUpdatePatient:", error.message);
+//         return {
+//             code: 400,
+//             message: "Error al guardar o actualizar el paciente",
+//             content: null
+//         };
+//     }
+// }
+
 export async function saveOrUpdatePatient(patient) {
     try {
         let result;
         let statusCode = 200;
         let successMessage = "";
+        const dbPayload = mapPatientToDbPayload(patient);
 
-        // Verificamos si tiene un ID válido para decidir si actualizamos o creamos
         if (patient.id) {
-            // Intentamos actualizar
-            const updates = { ...patient };
-            delete updates.id; // Evitamos mandar el ID en el objeto de campos a actualizar por seguridad
-
-            const updatedPatient = await patientDatabaseService.update('id', patient.id, updates);
+            const updatedPatient = await patientDatabaseService.update(
+                'id',
+                patient.id,
+                dbPayload
+            );
 
             if (updatedPatient) {
                 result = updatedPatient;
                 successMessage = "Paciente actualizado con éxito";
             } else {
-                // Si el ID venía pero no se encontró en la base de datos, lo creamos (o forzamos inserción)
-                result = await patientDatabaseService.create(patient);
+                result = await patientDatabaseService.create({
+                    ...dbPayload,
+                    id: patient.id,
+                });
                 statusCode = 201;
                 successMessage = "Paciente creado con éxito (ID no encontrado previamente)";
             }
         } else {
-            // No tiene ID, por lo tanto es un registro nuevo
-            const newPatientData = { ...patient };
-            delete newPatientData.id; // Limpiamos por si viene vacío o null
-
-            result = await patientDatabaseService.create(newPatientData);
+            result = await patientDatabaseService.create(dbPayload);
             statusCode = 201;
             successMessage = "Paciente creado con éxito";
         }
@@ -158,6 +235,7 @@ export async function saveOrUpdatePatient(patient) {
         };
     }
 }
+
 // export async function saveOrUpdatePatient(patient) {
 //     try {
 //         const id = patient.id;
