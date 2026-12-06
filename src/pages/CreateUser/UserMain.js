@@ -7,6 +7,7 @@ import { showToast } from '@/utils/showToast';
 import UserForm from '@/pages/CreateUser/UserForm';
 import UserDataTable from '@/components/DataTable/UserDataTable';
 import ButtonGeneric from '@/components/Common/Button/ButtonGeneric';
+import PatientPaymentModal from '@/pages/CreateUser/PatientPaymentModal';
 // 4. Estilos y Constantes
 import { STYLE_ROOT } from '@/styles/styleGeneric';
 import { INITIAL_PATIENT_STATE } from '@/constants/UserConstants';
@@ -17,23 +18,24 @@ const UserMain = () => {
   const [patients, setPatients] = useState([]);
   // const [patientData, setPatientData] = useState(INITIAL_PATIENT_STATE);
   const [patientData, setPatientData] = useState([]);
+  const [selectedPatientForPayment, setSelectedPatientForPayment] = useState(null);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+
+  const loadPatients = async () => {
+    const response = await getAllPatients();
+
+    if (response.code === 200) {
+      setPatients(response.content);
+    } else {
+      console.error(response.message);
+    }
+  };
 
   useEffect(() => {
-    const loadPatients = async () => {
-      const response = await getAllPatients();
-
-      if (response.code === 200) {
-        setPatients(response.content);
-      } else {
-        console.error(response.message);
-      }
-    };
-
     loadPatients();
   }, []);
 
   const handleSave = async (intoPatientData) => {
-    console.log("intoPatientData", JSON.stringify(intoPatientData));
     const response = await saveOrUpdatePatient(intoPatientData);
 
     if (response.code === 200 || response.code === 201) {
@@ -80,6 +82,20 @@ const UserMain = () => {
     setView("userForm");
   };
 
+  const handleOpenPaymentModal = (patient) => {
+    setSelectedPatientForPayment(patient);
+    setIsPaymentModalOpen(true);
+  };
+
+  const handleClosePaymentModal = () => {
+    setIsPaymentModalOpen(false);
+    setSelectedPatientForPayment(null);
+  };
+
+  const handlePaymentSuccess = async () => {
+    await loadPatients();
+  };
+
   // useEffect(() => {
   //   const loadPatients = async () => {
   //     const response = await getAllPatients();
@@ -124,6 +140,7 @@ const UserMain = () => {
                 onAddNew={handleNewUser}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onPayment={handleOpenPaymentModal}
               />
               {/* <UserDataTable
                 patients={patientData}
@@ -133,6 +150,13 @@ const UserMain = () => {
               /> */}
             </div>
           </div>
+
+          <PatientPaymentModal
+            isOpen={isPaymentModalOpen}
+            patient={selectedPatientForPayment}
+            onClose={handleClosePaymentModal}
+            onPaymentSuccess={handlePaymentSuccess}
+          />
         </div>
       ) : (
         <UserForm

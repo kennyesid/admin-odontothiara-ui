@@ -8,11 +8,12 @@ import {
     ArrowUpDown,
     ArrowUp,
     ArrowDown,
-    ChevronLeft
+    ChevronLeft,
+    DollarSign
 } from 'lucide-react';
 import { STYLE_INTERNAL } from '@/styles/styleInternal';
 
-const UserDataTable = ({ patients = [], onAddNew, onEdit, onDelete }) => {
+const UserDataTable = ({ patients = [], onAddNew, onEdit, onDelete, onPayment }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
     const [currentPage, setCurrentPage] = useState(1);
@@ -177,6 +178,13 @@ const UserDataTable = ({ patients = [], onAddNew, onEdit, onDelete }) => {
                                     </td>
                                     <td className="px-4 py-2 text-right">
                                         <div className="flex justify-end">
+                                            <button
+                                                onClick={() => onPayment && onPayment(patient)}
+                                                className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all"
+                                                title="Registrar abono"
+                                            >
+                                                <DollarSign size={16} />
+                                            </button>
                                             <button
                                                 onClick={() => onEdit && onEdit(patient)}
                                                 className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
