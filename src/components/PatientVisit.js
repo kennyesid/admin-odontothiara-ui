@@ -727,6 +727,8 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
           className="mt-4"
           disabled={saving}
         >
+
+
           <X className="w-5 h-5" />
           {saving ? "Cancelando..." : "Cancelar"}
         </ButtonGeneric>
