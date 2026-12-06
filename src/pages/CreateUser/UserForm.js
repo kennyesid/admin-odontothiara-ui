@@ -497,7 +497,7 @@ const UserForm = ({ formData, setFormData, onSave }) => {
                             type="button"
                             variant="buttonFormBlueBlack"
                             onClick={() => {
-                                if (step === 1 && !validateStepOne()) return;
+                                if (step === 1 && !validateFields()) return;
                                 setStep(prev => prev + 1);
                             }}
                         >
