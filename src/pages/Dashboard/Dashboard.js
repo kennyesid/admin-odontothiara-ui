@@ -1,5 +1,6 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -17,352 +18,88 @@ import {
   MoreHorizontal,
   Stethoscope,
   CalendarCheck,
-  TrendingUp,
   Sparkles,
-  ArrowUpRight,
 } from "lucide-react";
 
 import { STYLE_ROOT } from "@/styles/styleGeneric";
 import ButtonGeneric from "@/components/Common/Button/ButtonGeneric";
+import GenericModal from "@/components/Common/Modal/GenericModal";
+import AppointmentForm from "@/components/Calendar/AppointmentForm";
+import { getDashboardData } from "@/services/dashboard/DashboardService";
+import { calendarService } from "@/services/calendar/CalendarService2026";
+import { showToast } from "@/utils/showToast";
 
 /* =========================================================
    TIPOS Y CONFIGURACIÓN
    ========================================================= */
 
-/**
- * @typedef {Object} Appointment
- * @property {number} id
- * @property {number} day
- * @property {string} patient
- * @property {string} treatment
- * @property {string} dentist
- * @property {string} startTime
- * @property {number} duration
- * @property {"Confirmada" | "Pendiente" | "En consulta"} status
- * @property {string} color
- * @property {string} background
- * @property {string} border
- * @property {string} initials
- */
-
-/**
- * @typedef {Object} Dentist
- * @property {number} id
- * @property {string} name
- * @property {string} specialty
- * @property {number} rating
- * @property {string} initials
- * @property {string} color
- */
-
-/**
- * @typedef {Object} Metric
- * @property {string} title
- * @property {string} value
- * @property {string} percentage
- * @property {string} description
- * @property {React.ElementType} icon
- * @property {string} color
- * @property {string} background
- * @property {number[]} chart
- */
-
-/* =========================================================
-   DATOS FICTICIOS
-   ========================================================= */
-
-/** @type {Appointment[]} */
-const appointments = [
-  {
-    id: 1,
-    day: 0,
-    patient: "Emma Wilson",
-    treatment: "Limpieza dental",
-    dentist: "Dr. Alex Morgan",
-    startTime: "09:00",
-    duration: 60,
-    status: "Confirmada",
-    color: "#168F8A",
-    background: "#E0F5F2",
-    border: "#B7E9E2",
-    initials: "EW",
-  },
-  {
-    id: 2,
-    day: 0,
-    patient: "Michael Brown",
-    treatment: "Extracción dental",
-    dentist: "Dra. Sarah Johnson",
-    startTime: "11:00",
-    duration: 60,
-    status: "Confirmada",
-    color: "#B7791F",
-    background: "#FFF2D9",
-    border: "#F8DFA8",
-    initials: "MB",
-  },
-  {
-    id: 3,
-    day: 0,
-    patient: "Sophia Davis",
-    treatment: "Ortodoncia",
-    dentist: "Dr. Michael Lee",
-    startTime: "14:00",
-    duration: 90,
-    status: "Pendiente",
-    color: "#805AD5",
-    background: "#F0EAFE",
-    border: "#DED0FC",
-    initials: "SD",
-  },
-  {
-    id: 4,
-    day: 1,
-    patient: "James Taylor",
-    treatment: "Limpieza dental",
-    dentist: "Dr. Alex Morgan",
-    startTime: "10:30",
-    duration: 60,
-    status: "Confirmada",
-    color: "#168F8A",
-    background: "#E0F5F2",
-    border: "#B7E9E2",
-    initials: "JT",
-  },
-  {
-    id: 5,
-    day: 1,
-    patient: "Olivia Martinez",
-    treatment: "Endodoncia",
-    dentist: "Dra. Sarah Johnson",
-    startTime: "13:00",
-    duration: 90,
-    status: "Confirmada",
-    color: "#D65D76",
-    background: "#FCE8ED",
-    border: "#F7C6D2",
-    initials: "OM",
-  },
-  {
-    id: 6,
-    day: 1,
-    patient: "Daniel Anderson",
-    treatment: "Blanqueamiento",
-    dentist: "Dr. Michael Lee",
-    startTime: "15:30",
-    duration: 60,
-    status: "Pendiente",
-    color: "#3182CE",
-    background: "#E3F1FD",
-    border: "#BBDCF9",
-    initials: "DA",
-  },
-  {
-    id: 7,
-    day: 2,
-    patient: "William Thomas",
-    treatment: "Limpieza dental",
-    dentist: "Dr. Alex Morgan",
-    startTime: "09:30",
-    duration: 60,
-    status: "Confirmada",
-    color: "#168F8A",
-    background: "#E0F5F2",
-    border: "#B7E9E2",
-    initials: "WT",
-  },
-  {
-    id: 8,
-    day: 2,
-    patient: "Ava Johnson",
-    treatment: "Obturación dental",
-    dentist: "Dra. Sarah Johnson",
-    startTime: "12:00",
-    duration: 60,
-    status: "En consulta",
-    color: "#4C956C",
-    background: "#E7F5E9",
-    border: "#C7E9CE",
-    initials: "AJ",
-  },
-  {
-    id: 9,
-    day: 2,
-    patient: "Benjamin Lee",
-    treatment: "Ortodoncia",
-    dentist: "Dr. Michael Lee",
-    startTime: "16:00",
-    duration: 90,
-    status: "Pendiente",
-    color: "#805AD5",
-    background: "#F0EAFE",
-    border: "#DED0FC",
-    initials: "BL",
-  },
-  {
-    id: 10,
-    day: 3,
-    patient: "Charlotte White",
-    treatment: "Endodoncia",
-    dentist: "Dra. Sarah Johnson",
-    startTime: "10:00",
-    duration: 90,
-    status: "Confirmada",
-    color: "#B7791F",
-    background: "#FFF2D9",
-    border: "#F8DFA8",
-    initials: "CW",
-  },
-  {
-    id: 11,
-    day: 3,
-    patient: "Henry Clark",
-    treatment: "Limpieza dental",
-    dentist: "Dr. Alex Morgan",
-    startTime: "14:00",
-    duration: 60,
-    status: "Confirmada",
-    color: "#3182CE",
-    background: "#E3F1FD",
-    border: "#BBDCF9",
-    initials: "HC",
-  },
-  {
-    id: 12,
-    day: 4,
-    patient: "Amelia Wright",
-    treatment: "Blanqueamiento",
-    dentist: "Dr. Michael Lee",
-    startTime: "09:00",
-    duration: 60,
-    status: "Confirmada",
-    color: "#168F8A",
-    background: "#E0F5F2",
-    border: "#B7E9E2",
-    initials: "AW",
-  },
-  {
-    id: 13,
-    day: 4,
-    patient: "Ethan Harris",
-    treatment: "Extracción dental",
-    dentist: "Dra. Sarah Johnson",
-    startTime: "13:30",
-    duration: 60,
-    status: "Pendiente",
-    color: "#D65D76",
-    background: "#FCE8ED",
-    border: "#F7C6D2",
-    initials: "EH",
-  },
-  {
-    id: 14,
-    day: 4,
-    patient: "Mia Lewis",
-    treatment: "Limpieza dental",
-    dentist: "Dr. Alex Morgan",
-    startTime: "16:30",
-    duration: 60,
-    status: "Confirmada",
-    color: "#4C956C",
-    background: "#E7F5E9",
-    border: "#C7E9CE",
-    initials: "ML",
-  },
-  {
-    id: 15,
-    day: 5,
-    patient: "Lucas Martin",
-    treatment: "Limpieza dental",
-    dentist: "Dr. Alex Morgan",
-    startTime: "10:30",
-    duration: 60,
-    status: "Confirmada",
-    color: "#B7791F",
-    background: "#FFF2D9",
-    border: "#F8DFA8",
-    initials: "LM",
-  },
+const CARD_PALETTES = [
+  { color: "#168F8A", background: "#E0F5F2", border: "#B7E9E2" },
+  { color: "#B7791F", background: "#FFF2D9", border: "#F8DFA8" },
+  { color: "#805AD5", background: "#F0EAFE", border: "#DED0FC" },
+  { color: "#D65D76", background: "#FCE8ED", border: "#F7C6D2" },
+  { color: "#3182CE", background: "#E3F1FD", border: "#BBDCF9" },
+  { color: "#4C956C", background: "#E7F5E9", border: "#C7E9CE" },
 ];
 
-/** @type {Dentist[]} */
-const dentists = [
-  {
-    id: 1,
-    name: "Dr. Alex Morgan",
-    specialty: "Odontología general",
-    rating: 4.9,
-    initials: "AM",
-    color: "bg-sky-100 text-sky-700",
-  },
-  {
-    id: 2,
-    name: "Dra. Sarah Johnson",
-    specialty: "Ortodoncia",
-    rating: 4.8,
-    initials: "SJ",
-    color: "bg-pink-100 text-pink-700",
-  },
-  {
-    id: 3,
-    name: "Dr. Michael Lee",
-    specialty: "Cirugía oral",
-    rating: 4.7,
-    initials: "ML",
-    color: "bg-amber-100 text-amber-700",
-  },
-  {
-    id: 4,
-    name: "Dra. Emily Davis",
-    specialty: "Odontopediatría",
-    rating: 4.9,
-    initials: "ED",
-    color: "bg-violet-100 text-violet-700",
-  },
+const LEGEND_COLORS = [
+  "#5CCBC4",
+  "#F18491",
+  "#F4CA75",
+  "#B49AEF",
+  "#75BCEB",
+  "#A9D9A1",
 ];
 
-const metrics = [
-  {
-    title: "Total de citas",
-    value: "128",
-    percentage: "+18%",
-    description: "vs. semana anterior",
-    icon: CalendarDays,
-    color: "text-teal-600",
-    background: "bg-teal-50",
-    chart: [25, 38, 32, 55, 48, 70, 90],
-  },
-  {
-    title: "Nuevos pacientes",
-    value: "34",
-    percentage: "+12%",
-    description: "vs. mes anterior",
-    icon: Users,
-    color: "text-blue-600",
-    background: "bg-blue-50",
-    chart: [25, 35, 28, 48, 42, 65, 85],
-  },
-  {
-    title: "Ingresos",
-    value: "Bs 12.680",
-    percentage: "+22%",
-    description: "vs. mes anterior",
-    icon: DollarSign,
-    color: "text-emerald-600",
-    background: "bg-emerald-50",
-    chart: [20, 30, 25, 55, 45, 70, 95],
-  },
-  {
-    title: "Tratamientos",
-    value: "76",
-    percentage: "+15%",
-    description: "vs. mes anterior",
-    icon: Activity,
-    color: "text-violet-600",
-    background: "bg-violet-50",
-    chart: [20, 35, 28, 50, 42, 65, 90],
-  },
+const DEFAULT_LEGEND_ITEMS = [
+  { name: "Limpieza", color: "#5CCBC4" },
+  { name: "Extracción", color: "#F18491" },
+  { name: "Endodoncia", color: "#F4CA75" },
+  { name: "Ortodoncia", color: "#B49AEF" },
+  { name: "Blanqueamiento", color: "#75BCEB" },
+  { name: "Obturación", color: "#A9D9A1" },
 ];
+
+const STATUS_LABELS = {
+  CONFIRMED: "Confirmada",
+  SCHEDULED: "Pendiente",
+  IN_PROGRESS: "En consulta",
+  COMPLETED: "Completada",
+  NO_SHOW: "No asistió",
+  CANCELLED: "Cancelada",
+};
+
+const getInitials = (name = "") => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "PA";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+};
+
+const formatPercentChange = (current, previous) => {
+  if (previous === 0) {
+    return current > 0 ? "+100%" : "0%";
+  }
+  const diff = Math.round(((current - previous) / previous) * 100);
+  return diff > 0 ? `+${diff}%` : `${diff}%`;
+};
+
+const buildSparkline = (values = []) => {
+  if (!values.length) return [20, 20, 20, 20, 20, 20, 20];
+  const max = Math.max(...values, 1);
+  return values.map((val) => Math.max(15, Math.min(95, Math.round((val / max) * 85) + 10)));
+};
+
+const getPaletteForText = (text = "", fallbackIndex = 0) => {
+  const lower = text.toLowerCase();
+  if (lower.includes("limpieza")) return CARD_PALETTES[0];
+  if (lower.includes("extrac")) return CARD_PALETTES[3];
+  if (lower.includes("endodon")) return CARD_PALETTES[1];
+  if (lower.includes("ortodon")) return CARD_PALETTES[2];
+  if (lower.includes("blanque")) return CARD_PALETTES[4];
+  if (lower.includes("obtur")) return CARD_PALETTES[5];
+  return CARD_PALETTES[fallbackIndex % CARD_PALETTES.length];
+};
 
 /* =========================================================
    CONFIGURACIÓN DEL CALENDARIO
@@ -521,11 +258,15 @@ const Avatar = ({ initials, color = "bg-teal-100 text-teal-700", size = "h-9 w-9
  * Tarjeta de cita del calendario.
  */
 const AppointmentCard = ({ appointment, onClick }) => {
-  const top =
-    ((getMinutes(appointment.startTime) - START_HOUR * 60) / 60) *
-    HOUR_HEIGHT;
+  const minStart = START_HOUR * 60;
+  const maxStart = END_HOUR * 60;
+  const rawMinutes = getMinutes(appointment.startTime);
+  const clampedStart = Math.max(minStart, Math.min(maxStart, rawMinutes));
+  const top = ((clampedStart - minStart) / 60) * HOUR_HEIGHT;
 
-  const height = (appointment.duration / 60) * HOUR_HEIGHT;
+  const duration = Math.max(30, Number(appointment.duration || 30));
+  const maxAvailableHeight = (END_HOUR + 1) * HOUR_HEIGHT - START_HOUR * HOUR_HEIGHT - top;
+  const height = Math.min((duration / 60) * HOUR_HEIGHT, Math.max(38, maxAvailableHeight));
 
   return (
     <motion.button
@@ -573,16 +314,16 @@ const AppointmentCard = ({ appointment, onClick }) => {
 /**
  * Panel lateral de odontólogos.
  */
-const TopDentists = () => (
+const TopDentists = ({ dentists = [] }) => (
   <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
     <div className="mb-4 flex items-center justify-between">
       <h3 className="text-sm font-bold text-[#123B50]">
         Mejores odontólogos
       </h3>
 
-      <button className="text-xs font-semibold text-teal-600 hover:text-teal-800">
-        Ver todos
-      </button>
+      <span className="text-xs font-semibold text-teal-600">
+        Equipo
+      </span>
     </div>
 
     <div className="space-y-4">
@@ -617,11 +358,7 @@ const TopDentists = () => (
 /**
  * Panel lateral de próximas citas.
  */
-const UpcomingAppointments = ({ onSelectAppointment }) => {
-  const upcoming = appointments
-    .filter((appointment) => appointment.day >= 0)
-    .slice(0, 4);
-
+const UpcomingAppointments = ({ upcoming = [], loading = false, onSelectAppointment, onViewAll }) => {
   return (
     <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
@@ -629,44 +366,54 @@ const UpcomingAppointments = ({ onSelectAppointment }) => {
           Próximas citas
         </h3>
 
-        <button className="text-xs font-semibold text-teal-600 hover:text-teal-800">
+        <button
+          type="button"
+          onClick={onViewAll}
+          className="text-xs font-semibold text-teal-600 hover:text-teal-800"
+        >
           Ver todas
         </button>
       </div>
 
       <div className="space-y-4">
-        {upcoming.map((appointment) => (
-          <button
-            type="button"
-            key={appointment.id}
-            onClick={() => onSelectAppointment(appointment)}
-            className="flex w-full items-center gap-2.5 rounded-xl text-left transition hover:bg-slate-50"
-          >
-            <Avatar
-              initials={appointment.initials}
-              size="h-9 w-9"
-            />
+        {loading ? (
+          <p className="text-xs text-slate-400">Cargando citas...</p>
+        ) : upcoming.length === 0 ? (
+          <p className="text-xs text-slate-400">No hay próximas citas programadas.</p>
+        ) : (
+          upcoming.map((appointment) => (
+            <button
+              type="button"
+              key={appointment.id}
+              onClick={() => onSelectAppointment(appointment)}
+              className="flex w-full items-center gap-2.5 rounded-xl text-left transition hover:bg-slate-50"
+            >
+              <Avatar
+                initials={appointment.initials}
+                size="h-9 w-9"
+              />
 
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-slate-700">
-                {appointment.patient}
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-slate-700">
+                  {appointment.patient}
+                </p>
 
-              <p className="truncate text-[10px] text-slate-400">
-                {appointment.treatment}
-              </p>
+                <p className="truncate text-[10px] text-slate-400">
+                  {appointment.treatment}
+                </p>
 
-              <p className="mt-1 text-[10px] font-medium text-slate-500">
-                {DAYS[appointment.day]} · {appointment.startTime}
-              </p>
-            </div>
+                <p className="mt-1 text-[10px] font-medium text-slate-500">
+                  {appointment.dayLabel} · {appointment.startTime}
+                </p>
+              </div>
 
-            <CalendarCheck
-              size={17}
-              className="shrink-0 text-teal-500"
-            />
-          </button>
-        ))}
+              <CalendarCheck
+                size={17}
+                className="shrink-0 text-teal-500"
+              />
+            </button>
+          ))
+        )}
       </div>
     </section>
   );
@@ -677,11 +424,47 @@ const UpcomingAppointments = ({ onSelectAppointment }) => {
    ========================================================= */
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const [currentWeek, setCurrentWeek] = useState(() => getMonday(new Date()));
-
   const [selectedAppointment, setSelectedAppointment] = useState(null);
-
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [dashboardState, setDashboardState] = useState({
+    appointments: [],
+    patients: [],
+    movements: [],
+    odontogramTreatments: [],
+    treatmentTypes: [],
+    dentists: [],
+  });
+
+  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+  const [newAppt, setNewAppt] = useState({
+    patientId: "",
+    date: new Date().toISOString().split("T")[0],
+    time: "09:00",
+    durationMinutes: 30,
+    description: "",
+  });
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await getDashboardData();
+      if (res?.code === 200 && res.content) {
+        setDashboardState(res.content);
+      }
+    } catch (error) {
+      console.error("Error cargando dashboard:", error);
+      showToast("Error", "No se pudo cargar la información del dashboard.", "error");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   const today = new Date();
 
@@ -693,6 +476,230 @@ const Dashboard = () => {
       })),
     [currentWeek]
   );
+
+  const patientMap = useMemo(() => {
+    const map = new Map();
+    dashboardState.patients.forEach((p) => {
+      map.set(String(p.id), p);
+    });
+    return map;
+  }, [dashboardState.patients]);
+
+  const dentistMap = useMemo(() => {
+    const map = new Map();
+    dashboardState.dentists.forEach((d) => {
+      map.set(String(d.id), d);
+    });
+    return map;
+  }, [dashboardState.dentists]);
+
+  const mappedAppointments = useMemo(() => {
+    return dashboardState.appointments
+      .filter((appt) => appt.status !== "CANCELLED")
+      .map((appt, index) => {
+        const dateObj = new Date(appt.date);
+        const patientRecord = patientMap.get(String(appt.patientId));
+        const patientName = patientRecord
+          ? [patientRecord.name, patientRecord.first_surname, patientRecord.second_surname]
+              .filter(Boolean)
+              .join(" ")
+          : `Paciente #${appt.patientId}`;
+
+        const dentistRecord = dentistMap.get(String(appt.dentistId));
+        const dentistName = dentistRecord?.name || (appt.dentistId ? `Odontólogo #${appt.dentistId}` : "Sin asignar");
+
+        const hours = String(dateObj.getHours()).padStart(2, "0");
+        const mins = String(dateObj.getMinutes()).padStart(2, "0");
+        const startTime = Number.isNaN(dateObj.getTime()) ? "09:00" : `${hours}:${mins}`;
+        const treatment = appt.description || "Consulta odontológica";
+        const palette = getPaletteForText(treatment, index);
+        const jsDay = dateObj.getDay();
+        const dayOfWeekIndex = jsDay === 0 ? 6 : jsDay - 1;
+
+        return {
+          id: appt.id,
+          dateObj,
+          day: dayOfWeekIndex,
+          dayLabel: Number.isNaN(dateObj.getTime())
+            ? ""
+            : `${DAYS[dayOfWeekIndex]} ${dateObj.getDate()}`,
+          patient: patientName || "Paciente sin nombre",
+          treatment,
+          dentist: dentistName,
+          startTime,
+          duration: Number(appt.durationMinutes || 30),
+          status: STATUS_LABELS[appt.status] || appt.status || "Pendiente",
+          color: palette.color,
+          background: palette.background,
+          border: palette.border,
+          initials: getInitials(patientName),
+        };
+      });
+  }, [dashboardState.appointments, patientMap, dentistMap]);
+
+  const weekAppointments = useMemo(() => {
+    return mappedAppointments
+      .map((appt) => {
+        const dayIndex = weekDays.findIndex((wd) => isSameDay(wd.date, appt.dateObj));
+        if (dayIndex === -1) return null;
+        return { ...appt, day: dayIndex };
+      })
+      .filter(Boolean);
+  }, [mappedAppointments, weekDays]);
+
+  const selectedWeekAppointments = useMemo(() => {
+    if (!search.trim()) return weekAppointments;
+    const value = search.toLowerCase();
+    return weekAppointments.filter(
+      (appointment) =>
+        appointment.patient.toLowerCase().includes(value) ||
+        appointment.treatment.toLowerCase().includes(value) ||
+        appointment.dentist.toLowerCase().includes(value)
+    );
+  }, [weekAppointments, search]);
+
+  const upcomingAppointments = useMemo(() => {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    return mappedAppointments
+      .filter((appt) => !Number.isNaN(appt.dateObj.getTime()) && appt.dateObj >= startOfToday)
+      .sort((a, b) => a.dateObj - b.dateObj)
+      .slice(0, 4);
+  }, [mappedAppointments]);
+
+  const todayAppointmentsCount = useMemo(() => {
+    return mappedAppointments.filter((appt) => isSameDay(appt.dateObj, today)).length;
+  }, [mappedAppointments, today]);
+
+  const metrics = useMemo(() => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const prevMonthDate = new Date(currentYear, currentMonth - 1, 1);
+    const prevMonth = prevMonthDate.getMonth();
+    const prevMonthYear = prevMonthDate.getFullYear();
+
+    const prevWeekDays = Array.from({ length: 7 }, (_, i) =>
+      addDays(currentWeek, i - 7)
+    );
+    const prevWeekAppointmentsCount = mappedAppointments.filter((appt) =>
+      prevWeekDays.some((d) => isSameDay(d, appt.dateObj))
+    ).length;
+
+    const dailyWeekCounts = weekDays.map(
+      (wd) => weekAppointments.filter((a) => isSameDay(wd.date, a.dateObj)).length
+    );
+
+    const isSameMonthYear = (dateStr, month, year) => {
+      if (!dateStr) return false;
+      const d = new Date(dateStr);
+      return !Number.isNaN(d.getTime()) && d.getMonth() === month && d.getFullYear() === year;
+    };
+
+    const last7Days = Array.from({ length: 7 }, (_, i) => addDays(now, i - 6));
+
+    // Pacientes nuevos
+    const newPatientsCurrentMonth = dashboardState.patients.filter((p) =>
+      isSameMonthYear(p.created_at, currentMonth, currentYear)
+    ).length;
+    const newPatientsPrevMonth = dashboardState.patients.filter((p) =>
+      isSameMonthYear(p.created_at, prevMonth, prevMonthYear)
+    ).length;
+    const patientsSpark = last7Days.map((dayDate) =>
+      dashboardState.patients.filter((p) => p.created_at && isSameDay(new Date(p.created_at), dayDate)).length
+    );
+
+    // Ingresos (movements.amount_paid)
+    const incomeCurrentMonth = dashboardState.movements
+      .filter((m) => isSameMonthYear(m.created_at, currentMonth, currentYear))
+      .reduce((acc, m) => acc + Number(m.amount_paid || 0), 0);
+    const incomePrevMonth = dashboardState.movements
+      .filter((m) => isSameMonthYear(m.created_at, prevMonth, prevMonthYear))
+      .reduce((acc, m) => acc + Number(m.amount_paid || 0), 0);
+    const incomeSpark = last7Days.map((dayDate) =>
+      dashboardState.movements
+        .filter((m) => m.created_at && isSameDay(new Date(m.created_at), dayDate))
+        .reduce((acc, m) => acc + Number(m.amount_paid || 0), 0)
+    );
+
+    // Tratamientos (odontogram_treatments)
+    const treatmentsCurrentMonth = dashboardState.odontogramTreatments
+      .filter((t) => isSameMonthYear(t.created_at, currentMonth, currentYear))
+      .reduce((acc, t) => acc + Number(t.quantity || 1), 0);
+    const treatmentsPrevMonth = dashboardState.odontogramTreatments
+      .filter((t) => isSameMonthYear(t.created_at, prevMonth, prevMonthYear))
+      .reduce((acc, t) => acc + Number(t.quantity || 1), 0);
+    const treatmentsSpark = last7Days.map((dayDate) =>
+      dashboardState.odontogramTreatments
+        .filter((t) => t.created_at && isSameDay(new Date(t.created_at), dayDate))
+        .reduce((acc, t) => acc + Number(t.quantity || 1), 0)
+    );
+
+    return [
+      {
+        title: "Total de citas",
+        value: String(mappedAppointments.length),
+        percentage: formatPercentChange(weekAppointments.length, prevWeekAppointmentsCount),
+        description: "vs. semana anterior",
+        icon: CalendarDays,
+        color: "text-teal-600",
+        background: "bg-teal-50",
+        chart: buildSparkline(dailyWeekCounts),
+      },
+      {
+        title: "Nuevos pacientes",
+        value: String(newPatientsCurrentMonth),
+        percentage: formatPercentChange(newPatientsCurrentMonth, newPatientsPrevMonth),
+        description: "vs. mes anterior",
+        icon: Users,
+        color: "text-blue-600",
+        background: "bg-blue-50",
+        chart: buildSparkline(patientsSpark),
+      },
+      {
+        title: "Ingresos",
+        value: `Bs ${incomeCurrentMonth.toLocaleString("es-BO", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        })}`,
+        percentage: formatPercentChange(incomeCurrentMonth, incomePrevMonth),
+        description: "vs. mes anterior",
+        icon: DollarSign,
+        color: "text-emerald-600",
+        background: "bg-emerald-50",
+        chart: buildSparkline(incomeSpark),
+      },
+      {
+        title: "Tratamientos",
+        value: String(treatmentsCurrentMonth),
+        percentage: formatPercentChange(treatmentsCurrentMonth, treatmentsPrevMonth),
+        description: "vs. mes anterior",
+        icon: Activity,
+        color: "text-violet-600",
+        background: "bg-violet-50",
+        chart: buildSparkline(treatmentsSpark),
+      },
+    ];
+  }, [
+    currentWeek,
+    weekDays,
+    weekAppointments,
+    mappedAppointments,
+    dashboardState.patients,
+    dashboardState.movements,
+    dashboardState.odontogramTreatments,
+  ]);
+
+  const legendItems = useMemo(() => {
+    if (!dashboardState.treatmentTypes.length) {
+      return DEFAULT_LEGEND_ITEMS;
+    }
+    return dashboardState.treatmentTypes.slice(0, 6).map((item, idx) => ({
+      name: item.name,
+      color: LEGEND_COLORS[idx % LEGEND_COLORS.length],
+    }));
+  }, [dashboardState.treatmentTypes]);
 
   const goToPreviousWeek = () => {
     setCurrentWeek((previous) => addDays(previous, -7));
@@ -710,21 +717,48 @@ const Dashboard = () => {
     setSearch(event.target.value);
   };
 
-  const selectedWeekAppointments = appointments.filter((appointment) => {
-    if (!search.trim()) return true;
+  const handleOpenNewAppointment = () => {
+    setNewAppt({
+      patientId: "",
+      date: new Date().toISOString().split("T")[0],
+      time: "09:00",
+      durationMinutes: 30,
+      description: "",
+    });
+    setIsNewModalOpen(true);
+  };
 
-    const value = search.toLowerCase();
+  const handleSaveAppointment = async () => {
+    if (!newAppt.patientId || !newAppt.date || !newAppt.time || !newAppt.description.trim()) {
+      showToast("Campos incompletos", "Completa todos los campos de la cita.", "error");
+      return;
+    }
 
-    return (
-      appointment.patient.toLowerCase().includes(value) ||
-      appointment.treatment.toLowerCase().includes(value) ||
-      appointment.dentist.toLowerCase().includes(value)
-    );
-  });
+    const appointmentDate = new Date(`${newAppt.date}T${newAppt.time}:00`);
+    if (Number.isNaN(appointmentDate.getTime())) {
+      showToast("Error", "Fecha u hora inválida.", "error");
+      return;
+    }
+
+    const result = await calendarService.saveAppointment({
+      patientId: newAppt.patientId,
+      date: appointmentDate.toISOString(),
+      description: newAppt.description.trim(),
+      durationMinutes: Number(newAppt.durationMinutes || 30),
+      dentistId: dashboardState.dentists[0]?.id || 1,
+      status: "SCHEDULED",
+    });
+
+    if (result.code === 201 || result.code === 200) {
+      showToast("Cita agendada", "La cita fue registrada correctamente.", "success");
+      setIsNewModalOpen(false);
+      await loadDashboard();
+    } else {
+      showToast("Error", result.message || "No se pudo guardar la cita.", "error");
+    }
+  };
 
   const weekLabel = formatMonth(currentWeek);
-
-  const totalWeekAppointments = appointments.length;
 
   const closeModal = () => setSelectedAppointment(null);
 
@@ -766,30 +800,20 @@ const Dashboard = () => {
 
           <button
             type="button"
+            onClick={() => navigate("/calendar")}
             className="relative rounded-xl border border-slate-100 p-2.5 text-slate-500 transition hover:bg-slate-50"
             aria-label="Notificaciones"
           >
             <Bell size={19} />
 
             <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white">
-              3
+              {todayAppointmentsCount}
             </span>
           </button>
-
-          {/* <button
-            type="button"
-            className="flex items-center gap-2 rounded-xl bg-[#E66B2E] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#D95C21]"
-          >
-            <Plus size={16} />
-            Nueva cita
-          </button> */}
           <ButtonGeneric
             type="button"
             variant="buttonFormBlueBlack"
-            onClick={() => {
-              if (step === 1 && !validateStepOne()) return;
-              setStep(prev => prev + 1);
-            }}
+            onClick={handleOpenNewAppointment}
           >
             <Plus size={16} /> Nueva cita
           </ButtonGeneric>
@@ -1020,14 +1044,7 @@ const Dashboard = () => {
 
                 <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-slate-100 pt-4">
 
-                  {[
-                    { name: "Limpieza", color: "#5CCBC4" },
-                    { name: "Extracción", color: "#F18491" },
-                    { name: "Endodoncia", color: "#F4CA75" },
-                    { name: "Ortodoncia", color: "#B49AEF" },
-                    { name: "Blanqueamiento", color: "#75BCEB" },
-                    { name: "Obturación", color: "#A9D9A1" },
-                  ].map((item) => (
+                  {legendItems.map((item) => (
                     <div
                       key={item.name}
                       className="flex items-center gap-1.5"
@@ -1046,7 +1063,9 @@ const Dashboard = () => {
 
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                   <p className="text-[10px] text-slate-400">
-                    Mostrando {selectedWeekAppointments.length} citas de ejemplo
+                    {loading
+                      ? "Cargando citas de la semana..."
+                      : `Mostrando ${selectedWeekAppointments.length} citas de la semana`}
                   </p>
 
                   <span className="flex items-center gap-1.5 text-[10px] font-medium text-emerald-600">
@@ -1060,11 +1079,11 @@ const Dashboard = () => {
 
               <aside className="space-y-4 2xl:col-span-3">
 
-                <TopDentists
-                />
-
                 <UpcomingAppointments
+                  upcoming={upcomingAppointments}
+                  loading={loading}
                   onSelectAppointment={setSelectedAppointment}
+                  onViewAll={() => navigate("/calendar")}
                 />
 
                 {/* TARJETA INFORMATIVA */}
@@ -1089,6 +1108,7 @@ const Dashboard = () => {
 
                     <button
                       type="button"
+                      onClick={() => navigate("/calendar")}
                       className="mt-4 rounded-lg bg-white px-3 py-2 text-[10px] font-bold text-[#123B50] transition hover:bg-teal-50"
                     >
                       Conocer más
@@ -1232,6 +1252,20 @@ const Dashboard = () => {
           </motion.div>
         </div>
       )}
+
+      <GenericModal
+        isOpen={isNewModalOpen}
+        onClose={() => setIsNewModalOpen(false)}
+        onSave={handleSaveAppointment}
+        title="Agendar Nueva Cita"
+        saveText="Agendar Cita"
+      >
+        <AppointmentForm
+          patients={dashboardState.patients}
+          appointment={newAppt}
+          onChange={setNewAppt}
+        />
+      </GenericModal>
     </div>
   );
 };

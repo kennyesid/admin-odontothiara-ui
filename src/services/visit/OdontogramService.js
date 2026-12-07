@@ -781,6 +781,32 @@ export const saveOdontogram = async ({
 };
 
 /**
+ * Obtener todos los tratamientos registrados en odontogramas activos.
+ */
+export async function getAllOdontogramTreatments() {
+    try {
+        const data = await odontogramTreatmentService.getAll(
+            'created_at',
+            false
+        );
+
+        return response(
+            200,
+            'Tratamientos de odontogramas obtenidos correctamente',
+            data || []
+        );
+    } catch (error) {
+        console.error('Error en getAllOdontogramTreatments:', error.message);
+
+        return response(
+            500,
+            'Error al obtener los tratamientos de odontogramas',
+            []
+        );
+    }
+}
+
+/**
  * Obtener el último odontograma activo de un paciente con sus dientes y superficies.
  */
 export async function getLastOdontogram(patientId) {

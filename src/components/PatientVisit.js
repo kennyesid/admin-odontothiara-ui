@@ -373,7 +373,7 @@ const PatientVisit = ({ onSaveVisit, patient }) => {
     loadPatients();
   }, []);
 
-  // console.log('information pasient::', JSON.stringify(patient));
+  console.log('information pasient::', JSON.stringify(patient));
   // console.log('information formData::', JSON.stringify(formData));
 
   useEffect(() => {

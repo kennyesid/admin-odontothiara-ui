@@ -12,6 +12,19 @@ const response = (code, message, content) => ({
 });
 
 /**
+ * Obtiene todos los movimientos económicos activos ordenados del más reciente al más antiguo.
+ */
+export async function getAllMovements() {
+  try {
+    const data = await movementDatabaseService.getAll("created_at", false);
+    return response(200, "Movimientos obtenidos correctamente.", data || []);
+  } catch (error) {
+    console.error("Error en getAllMovements:", error.message);
+    return response(500, "Error al obtener los movimientos.", []);
+  }
+}
+
+/**
  * Obtiene los movimientos económicos activos de un paciente ordenados del más reciente al más antiguo.
  */
 export async function getMovementsByPatientId(patientId) {
